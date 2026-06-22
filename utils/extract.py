@@ -43,7 +43,7 @@ def extract_update_characteristic_file(data):
                         else:
                             print("Attempt to modify critical fields detected")
                     else:
-                        print("Unknown")
+                        print("Unknown Field: ", obj["path"])
             with open("characteristics.json", "w", encoding="utf-8") as updatedFile:
                 json.dump(characteristicsFile, updatedFile, indent=4)
  
