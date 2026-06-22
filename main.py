@@ -45,9 +45,13 @@ def processText(text, userID, characterData, messageID):
             ],
             model="llama-3.3-70b-versatile"
         )
-        jsonData = systemResponse.choices[0].message.content
-        # create new memory
-        create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
+        content = systemResponse.choices[0].message.content
+        if content == None:
+            return
+        else:
+            jsonData = json.loads(content)
+            # create new memory
+            create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
 # payload_structure
 class SignUpData(BaseModel):
     username: str
@@ -240,7 +244,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                     currentText=data.text
                 )
                 # run the background task
-                bgTask.add_task(processText, data.text, data.userID, characterDataFromCache, newDoc["_id"])
+                bgTask.add_task(processText, data.text, data.userID, characterDataFromCache, newDoc.inserted_id)
                 # generate the response from the main AI
                 groqClient = Groq(api_key=groq_apiKey)
                 response = groqClient.chat.completions.create(
