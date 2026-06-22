@@ -1,0 +1,74 @@
+{
+    "Name": "Parijat",
+    "DOB": {
+        "Month": "july",
+        "Year": 2009,
+        "Day": 14
+    },
+    "Country": "India",
+    "Occupation": "Student",
+    "Personality": {
+        "ambitious": 8,
+        "creative": 5,
+        "introverted": 9,
+        "extroverted": 4,
+        "curious": 7,
+        "competitive": 8,
+        "disciplined": 6,
+        "optimistic": 0,
+        "emotional": 8,
+        "analytical": 7,
+        "risk_taking": 6,
+        "confidence": 8,
+        "determined": 8,
+        "motivated": 8
+    },
+    "communication_style": {
+        "humor_level": 0,
+        "formality": 0,
+        "uses_slang": true,
+        "uses_emojis": true,
+        "message_length": "short",
+        "favorite_phrases": []
+    },
+    "current_goals": [],
+    "completed_goals": [],
+    "abandoned_goals": [],
+    "dreams": [],
+    "life_aspirations": [],
+    "bucket_list": [],
+    "interests": [
+        "computers",
+        "programming",
+        "cybersecurity",
+        "game development",
+        "web development",
+        "React",
+        "JavaScript",
+        "backend development"
+    ],
+    "past_interests": [],
+    "favorite_topics": [],
+    "fears": [],
+    "ongoing_concerns": [],
+    "relationships": [
+        {
+            "name": "",
+            "type": "",
+            "importance": 0
+        }
+    ],
+    "major_life_events": [
+        {
+            "title": "",
+            "date": "",
+            "importance": 0
+        }
+    ],
+    "lifeStatus": {
+        "current_mood": "",
+        "energy_level": 0,
+        "stress_level": 0,
+        "life_satisfaction": 0
+    }
+}
