@@ -2,49 +2,31 @@ import json
 from groq import Groq
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from fastapi import BackgroundTasks
 from pydantic import BaseModel
 
 from utils.extract import extract_update_characteristic_file
-from utils.prompts import generate_memory_extraction_prompt
+from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
+from utils.memory import search_memory
 import pymongo
 
 app = FastAPI()
 
-content = """
-    I've been spending most of my time working on Mangaka recently. My goal is to get it earning at least ₹5,000 per month before the end of the year. I'm trying to stay focused on launching instead of constantly starting new projects.
-    I learned some Python recently because I wanted to build a Past Self AI that can remember things about me and talk like a previous version of myself. I'm using Ollama locally and experimenting with memory extraction and MongoDB.
-    I still want to move to Japan someday. That's one of the biggest reasons I want Mangaka to succeed. If I can make enough money from it, I'd like to live there comfortably and continue building software.
-    I've always been interested in computers, programming, cybersecurity, and game development. These days I'm mostly focused on web development. I know React, JavaScript, and backend development, although I find some frameworks annoying.
-    One thing I struggle with is jumping between ideas. Sometimes I get excited about a new project and stop working on the current one. I'm trying to become more disciplined and finish what I start.
-    Recently I've been feeling motivated but also stressed because school takes time away from the projects I want to build. Even so, I'm determined to keep pushing forward.
-"""
-
 groq_apiKey = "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"
-
-# with open("characteristics.json", "r", encoding="utf-8") as file:
-#     model_profile = generate_memory_extraction_prompt(characteristics_json=json.dumps(json.load(file), indent=2), user_message=content)
-#     client = Groq(api_key=groq_apiKey)
-#     response = client.chat.completions.create(
-#         response_format={"type": "json_object"},
-#         messages=[
-#             {
-#                 "role": "system",
-#                 "content": model_profile
-#             },
-#             {
-#                 "role": "user",
-#                 "content": content
-#             }
-#         ],
-#         model="llama-3.3-70b-versatile"
-#     )
-#     print(response.choices[0].message.content)
-#     extract_update_characteristic_file(data=response.choices[0].message.content)
+tempCache = []
+tempUserCharacterCache = []
 
 # initialise mongodb
 mongoClient = pymongo.MongoClient("mongodb+srv://stevejonsonmyemail_db_user:5U1i30IGnIPnKsLE@notely.mlzjgrf.mongodb.net/?appName=Notely")
 database = mongoClient["Notely"]
 userCollection = database["users"]
+chatCollections = database["chats"]
+userCharacteristics = database["characteristics"]
+
+# the function runs in the background 
+def processText(text, userID):
+    pass
+
 # payload_structure
 class SignUpData(BaseModel):
     username: str
@@ -55,7 +37,7 @@ class SignUpData(BaseModel):
 @app.post("/sign-up")
 async def signUp(data: SignUpData):
     # check if necessary data exists
-    if data.username != None or data.email != None or data.password != None:
+    if data.username != None and data.email != None and data.password != None:
         try:
             userExists = userCollection.find_one({"email": data.username})
             if userExists:
@@ -97,7 +79,7 @@ async def signIn(data:SignInData):
             userExists = userCollection.find_one({"email": data.email})
             if userExists:
                 # verify the credentials
-                if data.password == userExists.password:
+                if data.password == userExists["password"]:
                     return JSONResponse(
                         status_code=200,
                         content={
@@ -135,8 +117,8 @@ async def google_login(data:SignUpData):
                     status_code=200,
                     content={
                         "message": "Success",
-                        "username": user.username,
-                        "email": user.email
+                        "username": user["username"],
+                        "email": user["email"]
                     }
                 )
             else:
@@ -164,4 +146,106 @@ async def google_login(data:SignUpData):
             status_code=401,
             content={"message": "Data not provided"}
         )
+# chat endpoint payload structure
+class chatPayload:
+    text: str = ""
+    isfirstBoot: bool = True
+    exclusionArray: list = []
+    userID: str
 # chat endpoint -> the core of everything
+@app.post("/chat")
+async def main(data: chatPayload, bgTask: BackgroundTasks):
+    if data.text != "" and data.userID != None:
+        try:
+            if data.isfirstBoot == True:
+                # when the it is a first sesssion boot
+                documents = chatCollections.find({
+                    "targetUser": data.userID,
+                    "_id": {
+                        "$nin": data.exclusionArray
+                    }
+                }).sort("createdAt", -1).limit(10)
+                userCharacter = userCharacteristics.find_one({
+                    "targetUser": data.userID
+                })
+                if userCharacter:
+                    dataToCache = {
+                        "UserID": data.userID,
+                        "data": userCharacter
+                    }
+                    tempUserCharacterCache.append(dataToCache)
+                # load the last 5 messages on tempCache
+                userMessages = chatCollections.find({
+                    "targetUser": data.userID,
+                    "role": "user"
+                }).sort("createdAt", -1).limit(5)
+                systemMessages = chatCollections.find({
+                    "targetUser": data.userID,
+                    "role": "system"
+                }).sort("createdAt", -1).limit(5)
+                # storage structure
+                finalData = {
+                    "userID": data.userID,
+                    "userMessages": userMessages,
+                    "AIMessages": systemMessages
+                }
+                tempCache.append(finalData)
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "data": documents
+                    }
+                )
+            else:
+                # when the user is still in a chat session
+                chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == data.userID), None)
+                characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == data.userID), None)
+                relevantMemories = search_memory(text=data.text, userID=data.userID)
+                if chatDataFromCache == None:
+                    return JSONResponse(
+                        status_code=404,
+                        content={"message": "Cache not found"}
+                    )
+                mainAIPrompt = generate_main_prompt(
+                    userMessages=chatDataFromCache["userMessages"],
+                    systemMessages=chatDataFromCache["AIMessages"],
+                    Memories=relevantMemories,
+                    currentText=data.text
+                )
+                # run the background task
+                bgTask.add_task(processText, data.text, data.userID)
+                # generate the response from the main AI
+                groqClient = Groq(api_key=groq_apiKey)
+                response = groqClient.chat.completions.create(
+                    response_format={"type": "text"},
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": mainAIPrompt
+                        }
+                    ],
+                    model="llama-3.3-70b-versatile"
+                )
+                generatedText = response.choices[0].message.content
+                # add it to mongodb
+                chatCollections.insert_one({
+                    "targetUser": data.userID,
+                    "role": "system"
+                })
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "message": "Success",
+                        "text": generatedText
+                    }
+                )
+        except:
+            return JSONResponse(
+                status_code=500,
+                content={"message": "Internal server error"}
+            )
+    else:
+        return JSONResponse(
+            status_code=401,
+            content={"message": "Data not provided"}
+        )
