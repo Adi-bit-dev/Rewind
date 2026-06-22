@@ -55,7 +55,8 @@ def generate_memory_extraction_prompt(characteristics_json, user_message):
                                 "importance": 8
                             }}
                         }}
-                    ]
+                    ],
+                    "KEY_POINT": "This is a key point about the provided text"
                 }}
             allowed operations: add for when adding to arrays, set for setting a value in arrays or fields, remove for for removing fields in arrays
             You can only edit with fields that already exist you cannot update and add new fields.

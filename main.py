@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from utils.extract import extract_update_characteristic_file
 from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
-from utils.memory import search_memory
+from utils.memory import search_memory, create_memory
 import pymongo
 
 app = FastAPI()
@@ -24,9 +24,30 @@ chatCollections = database["chats"]
 userCharacteristics = database["characteristics"]
 
 # the function runs in the background 
-def processText(text, userID):
-    pass
-
+def processText(text, userID, characterData, messageID):
+    if userID == None or characterData == None:
+        return
+    else:
+        characterData.pop("_id", None)
+        prompt = generate_memory_extraction_prompt(
+            characteristics_json=characterData,
+            user_message=text
+        )
+        # get the response from the AI
+        groqClient = Groq(api_key=groq_apiKey)
+        systemResponse = groqClient.chat.completions.create(
+            response_format={"type": "json_object"},
+            messages=[
+                {
+                    "role": "system",
+                    "content": prompt
+                }
+            ],
+            model="llama-3.3-70b-versatile"
+        )
+        jsonData = systemResponse.choices[0].message.content
+        # create new memory
+        create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
 # payload_structure
 class SignUpData(BaseModel):
     username: str
@@ -201,6 +222,12 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == data.userID), None)
                 characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == data.userID), None)
                 relevantMemories = search_memory(text=data.text, userID=data.userID)
+                # add user text to mongodb
+                newDoc = chatCollections.insert_one({
+                    "role": "user",
+                    "targetID": data.userID,
+                    "text": data.text
+                })
                 if chatDataFromCache == None:
                     return JSONResponse(
                         status_code=404,
@@ -213,7 +240,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                     currentText=data.text
                 )
                 # run the background task
-                bgTask.add_task(processText, data.text, data.userID)
+                bgTask.add_task(processText, data.text, data.userID, characterDataFromCache, newDoc["_id"])
                 # generate the response from the main AI
                 groqClient = Groq(api_key=groq_apiKey)
                 response = groqClient.chat.completions.create(
@@ -230,7 +257,8 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 # add it to mongodb
                 chatCollections.insert_one({
                     "targetUser": data.userID,
-                    "role": "system"
+                    "role": "system",
+                    "text": generatedText
                 })
                 return JSONResponse(
                     status_code=200,
