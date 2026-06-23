@@ -1,49 +1,82 @@
 import json
-def isList(data, type = list):
+import pymongo
+# initialise mongodb
+mongoClient = pymongo.MongoClient("mongodb+srv://stevejonsonmyemail_db_user:5U1i30IGnIPnKsLE@notely.mlzjgrf.mongodb.net/?appName=Notely")
+database = mongoClient["Notely"]
+characterCollection = database["characteristics"]
+
+def isDataType(data, type = list):
     if isinstance(data, type):
         return True
     else:
         return False
 # characteristics file is a json
-def extract_update_characteristic_file(data):
-    retreivedData = json.loads(data)
+def extract_update_characteristic_file(data, userID):
+    # input is a string json document
+    retreivedData = data # it is already converted when it is passed to this function
     if len(retreivedData["updates"]) == 0:
         print("Parameter is empty")
         return
     else:
-        with open("characteristics.json", "r", encoding="utf-8") as file:
-            characteristicsFile = json.load(file)
-            # proceed to update
-            for obj in retreivedData["updates"]:
-                # when the path indicates a dici=tionary
-                if "." in obj["path"]:
-                    fieldName = obj["path"].split(".")
-                    # check if the requested path exists and based on that modify it
-                    if fieldName[0] in characteristicsFile:
-                        # update it based on conditions
-                        if obj["operation"] == "add" or obj["operation"] == "set":
-                            characteristicsFile[fieldName[0]][fieldName[1]] = obj["value"]
-                        elif obj["operation"] == "remove":
-                            del characteristicsFile[fieldName[0]][fieldName[1]]
+        if userID == None:
+            raise ValueError("UserID not provided")
+        else:
+            document = characterCollection.find_one({"targetUser": userID})
+            if document == None:
+                print("Character file does not exist for userID: ", userID)
+                return
+            else:
+                for object in retreivedData["updates"]:
+                    if "." in object["path"]:
+                        # when the AI wants to update dictionaries
+                        separatedText = object["path"].split(".")
+                        label = separatedText[0]
+                        if label in document:
+                            propertyName = separatedText[1]
+                            # check which operations to perform
+                            # possible operations -> add, set remove
+                            if object["operation"] == "set" or object["operation"] == "add":
+                                characterCollection.update_one(
+                                    {"targetUser": userID},
+                                    {
+                                        "$set": {
+                                            f"{label}.{propertyName}": object["value"]
+                                        }
+                                    }
+                                )
+                            else:
+                                print("Unknown operation detected: ", object["operation"])
                         else:
-                            print("Unknow fields access attempt detected")
-                elif obj["path"] in characteristicsFile and isList(characteristicsFile[obj["path"]]):
-                    # when the field is an array and it exists
-                    if obj["operation"] == "add":
-                        characteristicsFile[obj["path"]].append(obj["value"])
-                    elif obj["operation"] == "remove":
-                        characteristicsFile[obj["path"]].remove(obj["value"])
+                            print("Label does not exist.")
+                            return
                     else:
-                        print("Unknow operation detected")
-                else:
-                    # when the field is an field
-                    if obj["path"] in characteristicsFile and isList(characteristicsFile[obj["path"]]) == False:
-                        if obj["operation"] == "set":
-                            characteristicsFile[obj["path"]] = obj["value"]
+                        # when the field is an array or a direct field
+                        if object["path"] in document:
+                            isList = isDataType(document[object["path"]], list)
+                            if isList == True:
+                                # when the field is a list
+                                if object["operation"] == "add" or object["operation"] == "set":
+                                    # add the item to the list
+                                    characterCollection.update_one(
+                                        {"targetUser": userID},
+                                        {
+                                            "$addToSet": {
+                                                object["path"]: object["value"]
+                                            }
+                                        }
+                                    )
+                                else:
+                                    print("Unknown operation detected: ", object["operation"])
+                            else:
+                                # when the path is a direct field
+                                characterCollection.update_one(
+                                    {"targetUser": userID},
+                                    {
+                                        "$set": {
+                                            object["path"]: object["value"]
+                                        }
+                                    }
+                                )
                         else:
-                            print("Attempt to modify critical fields detected")
-                    else:
-                        print("Unknown Field: ", obj["path"])
-            with open("characteristics.json", "w", encoding="utf-8") as updatedFile:
-                json.dump(characteristicsFile, updatedFile, indent=4)
+                            print("Unknown field access detected")
  

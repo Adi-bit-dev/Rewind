@@ -58,8 +58,8 @@ def generate_memory_extraction_prompt(characteristics_json, user_message):
                     ],
                     "KEY_POINT": "This is a key point about the provided text"
                 }}
-            allowed operations: add for when adding to arrays, set for setting a value in arrays or fields, remove for for removing fields in arrays
-            You can only edit with fields that already exist you cannot update and add new fields.
+            allowed operations: add,set
+            You can only edit the fields that already exist you cannot add new fields.
             RESPONSE SHOULD BE ONLY JSON NO EXTRA TEXT
             Only use paths that already exist in the Characteristics File.
             If a path does not exist, do not generate an update for it.

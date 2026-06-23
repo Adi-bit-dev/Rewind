@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from utils.extract import extract_update_characteristic_file
 from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
-from utils.memory import search_memory, create_memory
+from utils.memory import search_memory, create_memory, delete_YearMemory
 import pymongo
 
 app = FastAPI()
@@ -52,6 +52,8 @@ def processText(text, userID, characterData, messageID):
             jsonData = json.loads(content)
             # create new memory
             create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
+            # extract and update the charactreistics document for that user
+            extract_update_characteristic_file(data=jsonData, userID=userID)
 # payload_structure
 class SignUpData(BaseModel):
     username: str
@@ -93,7 +95,7 @@ async def signUp(data: SignUpData):
             content={"message": "Data not provided"}
         )
 # payload_structure
-class SignInData:
+class SignInData(BaseModel):
     email: str
     password: str
 # sign in endpoint
@@ -172,7 +174,7 @@ async def google_login(data:SignUpData):
             content={"message": "Data not provided"}
         )
 # chat endpoint payload structure
-class chatPayload:
+class chatPayload(BaseModel):
     text: str = ""
     isfirstBoot: bool = True
     exclusionArray: list = []
@@ -281,3 +283,39 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
             status_code=401,
             content={"message": "Data not provided"}
         )
+# root path
+@app.get("/")
+def Home():
+    return JSONResponse(
+        status_code=200,
+        content={
+            "message": "Rewind server running"
+        }
+    )
+# delete memory for a specific year endpoint
+class deleteMemoryPayload(BaseModel):
+    userID: str
+    year: int
+@app.post("/delete-year-memory")
+def deleteMemory(data: deleteMemoryPayload):
+    if data.userID == None or data.year == None:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "message": "Data not provided"
+            }
+        )
+    else:
+        try:
+            delete_YearMemory(userID=data.userID, year=data.year)
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "message": "Success"
+                }
+            )
+        except:
+            return JSONResponse(
+                status_code=500,
+                content={"message": "Internal server error"}
+            )
