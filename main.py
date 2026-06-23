@@ -74,11 +74,15 @@ async def signUp(data: SignUpData):
                 )
             else:
                 # when user does not exist
-                userCollection.insert_one({
+                user = userCollection.insert_one({
                     "email": data.email,
                     "profilePicture": data.profile_pic,
                     "username": data.username,
                     "password": data.password
+                })
+                # create the charcateristics collection as well
+                userCharacteristics.insert_one({
+                    "targetUser": user.inserted_id
                 })
                 return JSONResponse(
                     status_code=200,
@@ -150,10 +154,14 @@ async def google_login(data:SignUpData):
                 )
             else:
                 # when user does not exist create it
-                userCollection.insert_one({
+                user = userCollection.insert_one({
                     "email": data.email,
                     "profilePicture": data.profile_pic,
                     "username": data.username
+                })
+                # create the charcateristics collection as well
+                userCharacteristics.insert_one({
+                    "targetUser": user.inserted_id
                 })
                 return JSONResponse(
                     status_code=200,
