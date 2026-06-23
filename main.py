@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from utils.extract import extract_update_characteristic_file
 from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
 from utils.memory import search_memory, create_memory, delete_YearMemory
+from utils.utility import create_characteristics_document
 import pymongo
 
 app = FastAPI()
@@ -81,9 +82,7 @@ async def signUp(data: SignUpData):
                     "password": data.password
                 })
                 # create the charcateristics collection as well
-                userCharacteristics.insert_one({
-                    "targetUser": user.inserted_id
-                })
+                create_characteristics_document(userID=user.inserted_id, username=data.username)
                 return JSONResponse(
                     status_code=200,
                     content={"message": "Success"}
@@ -160,9 +159,7 @@ async def google_login(data:SignUpData):
                     "username": data.username
                 })
                 # create the charcateristics collection as well
-                userCharacteristics.insert_one({
-                    "targetUser": user.inserted_id
-                })
+                create_characteristics_document(userID=user.inserted_id, username=data.username)
                 return JSONResponse(
                     status_code=200,
                     content={
