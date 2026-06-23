@@ -11,7 +11,7 @@ export default function CtaBanner() {
             <em>past self.</em>
           </p>
           <div className="cta__right">
-            <a href="#" className="btn-primary">
+            <a href="/pages/authPage" className="btn-primary">
               Start your journey
               <ArrowRight />
             </a>

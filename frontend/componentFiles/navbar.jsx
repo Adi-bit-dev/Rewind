@@ -31,7 +31,7 @@ export default function Navbar() {
           </ul>
         </nav>
 
-        <a href="#start" className="nav__cta nav__cta--desktop">
+        <a href="/pages/authPage" className="nav__cta nav__cta--desktop">
           Get started
         </a>
 
@@ -56,7 +56,7 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
-        <a href="#start" className="nav__cta">
+        <a href="/pages/authPage" className="nav__cta" style={{color: "white"}}>
           Get started
         </a>
       </div>

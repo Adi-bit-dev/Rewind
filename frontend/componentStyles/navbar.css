@@ -134,3 +134,9 @@
   width: 100%;
   justify-content: center;
 }
+
+@media (max-width: 606px) {
+  .nav__cta{
+    background-color: #0a0a0a;
+  }
+}

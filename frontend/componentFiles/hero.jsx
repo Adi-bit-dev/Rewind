@@ -17,7 +17,7 @@ export default function Hero() {
             be.
           </p>
           <div className="hero__cta-row">
-            <a href="#start" className="btn-primary">
+            <a href="/pages/authPage" className="btn-primary">
               Get started for free
               <ArrowRight />
             </a>
