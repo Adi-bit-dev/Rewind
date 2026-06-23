@@ -1,0 +1,86 @@
+.how {
+  padding: 80px 0;
+}
+
+.how__steps {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.how__step {
+  text-align: center;
+  padding: 0 12px;
+}
+
+.how__num {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+
+.how__icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 12px;
+  background: var(--surface);
+  display: inline-grid;
+  place-items: center;
+  margin: 0 auto 20px;
+  color: var(--ink);
+}
+
+.how__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.how__title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.how__text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+  max-width: 220px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.how__arrow {
+  display: grid;
+  place-items: center;
+  color: #b9b9b9;
+  margin-top: 70px;
+}
+
+.how__arrow svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 900px) {
+  .how {
+    padding: 56px 0;
+  }
+  .how__steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 16px;
+  }
+  .how__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .how__steps {
+    grid-template-columns: 1fr;
+  }
+}
