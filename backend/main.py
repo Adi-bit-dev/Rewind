@@ -61,6 +61,9 @@ class SignUpData(BaseModel):
     profile_pic: str
     email: str
     password: str
+    day: str
+    year: str
+    month: str
 # sign up endpoint
 @app.post("/sign-up")
 async def signUp(data: SignUpData):
@@ -79,7 +82,12 @@ async def signUp(data: SignUpData):
                     "email": data.email,
                     "profilePicture": data.profile_pic,
                     "username": data.username,
-                    "password": data.password
+                    "password": data.password,
+                    "DOB": {
+                        "Month": data.month,
+                        "Year": data.year,
+                        "Day": data.day
+                    }
                 })
                 # create the charcateristics collection as well
                 create_characteristics_document(userID=user.inserted_id, username=data.username)

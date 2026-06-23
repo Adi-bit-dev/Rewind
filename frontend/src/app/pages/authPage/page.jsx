@@ -8,6 +8,7 @@ import "../../../../pageStyles/authPage.css";
 
 export default function AuthPage() {
   const [mode, setMode] = useState("signin");
+  const [showText, setShowText] = useState(true);
   return (
     <div className="auth-page">
       <Navbar />
@@ -15,10 +16,16 @@ export default function AuthPage() {
         <h1 className="welcome-title">
           {mode === "signin" ? <>Welcome <em>back</em>.</> : <>Create <em>account</em>.</>}
         </h1>
-        <p className="welcome-sub">
-          {mode === "signin" ? "Sign in to continue your journey." : "Sign up to start your journey."}
-        </p>
-        <AuthCard mode={mode} setMode={setMode} />
+        {showText == true ? (
+          <p className="welcome-sub">
+            {mode === "signin" ? "Sign in to continue your journey." : "Sign up to start your journey."}
+          </p>
+        ) : (
+          <p className="welcome-sub">
+            Please provide your BirthDay information
+          </p>
+        )}
+        <AuthCard mode={mode} setMode={setMode} showText={setShowText} />
         <Features />
       </main>
       <footer className="footer">
