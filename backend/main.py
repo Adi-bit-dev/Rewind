@@ -5,10 +5,10 @@ from fastapi.responses import JSONResponse
 from fastapi import BackgroundTasks
 from pydantic import BaseModel
 
-from utils.extract import extract_update_characteristic_file
-from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
-from utils.memory import search_memory, create_memory, delete_YearMemory
-from utils.utility import create_characteristics_document
+from backend.utils.extract import extract_update_characteristic_file
+from backend.utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
+from backend.utils.memory import search_memory, create_memory, delete_YearMemory
+from backend.utils.utility import create_characteristics_document
 import pymongo
 
 app = FastAPI()
