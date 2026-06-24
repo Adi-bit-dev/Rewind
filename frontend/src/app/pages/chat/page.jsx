@@ -54,10 +54,7 @@ const navItems = [
 ];
 
 const selves = [
-    { label: "Current Self", date: "Now", active: true },
-    // { label: "17 y/o Self", date: "May 2024" },
-    // { label: "16 y/o Self", date: "May 2023" },
-    // { label: "15 y/o Self", date: "May 2022" },
+    { label: "Current Self", date: "Now", active: true }
 ];
 
 export default function ChatPage() {
@@ -72,7 +69,7 @@ export default function ChatPage() {
     useEffect(() => {
         const google_username = session?.user?.name;
         const google_profile_pic = session?.user?.image;
-        setProfilePic(google_profile_pic);
+        setProfilePic(google_profile_pic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
         setUsername(google_username);
 
         if (typeof window != "undefined") {
@@ -98,7 +95,7 @@ export default function ChatPage() {
                         const data = await res.json();
                         console.log("Retreived data from rewind: ", data);
                         if (session == null) {
-                            setProfilePic(data.profilePic);
+                            setProfilePic(data.profilePic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
                             setUsername(data.username);
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
@@ -121,7 +118,9 @@ export default function ChatPage() {
             >
                 <div className="sidebar__brand">
                     <div className="sidebar__brand-left">
-                        <div className="sidebar__logo">H|</div>
+                        <div className="sidebar__logo">
+                            <img src="/bg_none_logo.png" alt="R" />
+                        </div>
                         <div>
                             <div className="sidebar__brand-name">Rewind</div>
                             <div className="sidebar__brand-tag">Talk to your past.</div>
@@ -215,7 +214,9 @@ export default function ChatPage() {
                     >
                         <Menu size={18} />
                     </button>
-                    <div className="chatmain__avatar">H|</div>
+                    <div className="chatmain__avatar">
+                        <img src={profilePic} alt="P" />
+                    </div>
                     <div className="chatmain__who">
                         <div className="chatmain__name">Your Past Self</div>
                         <div className="chatmain__status">Online</div>

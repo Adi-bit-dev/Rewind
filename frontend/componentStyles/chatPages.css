@@ -35,14 +35,20 @@
 }
 
 .sidebar__logo {
-  width: 36px;
-  height: 36px;
+  width: 45px;
+  height: 45px;
   border-radius: 8px;
-  background: var(--surface);
   display: grid;
   place-items: center;
   font-family: var(--font-serif);
   font-weight: 700;
+}
+
+.sidebar__logo>img{
+  height: inherit;
+  width: inherit;
+  border-radius: inherit;
+  object-fit: cover;
 }
 
 .sidebar__brand-name {
@@ -278,12 +284,19 @@
 .chatmain__avatar {
   width: 38px;
   height: 38px;
-  border-radius: 8px;
+  border-radius: 20px;
   background: var(--surface);
   display: grid;
   place-items: center;
   font-family: var(--font-serif);
   font-weight: 700;
+}
+
+.chatmain__avatar> img{
+  height: inherit;
+  width: inherit;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 .chatmain__who {

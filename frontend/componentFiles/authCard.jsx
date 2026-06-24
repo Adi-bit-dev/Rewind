@@ -13,6 +13,7 @@ export function AuthCard({ mode, setMode, showText }) {
     const [userData, setUserData] = useState({});
     const [type, setType] = useState("google");
     const [userID, setUserID] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
@@ -49,72 +50,81 @@ export function AuthCard({ mode, setMode, showText }) {
         showText(!show);
     }, [show, showText]);
     async function handleSubmitClick() {
-        if (mode == "signup") {
-            // user wants to signup
-            if (username == "" || email == "" || password == "") {
-                // check if valid email
-                if (isValidEmail(email)) {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify({
-                            username: username,
-                            email: email,
-                            password: password
-                        })
-                    });
-                    if (res.ok){
-                        const data = await res.json();
-                        localStorage.setItem("userID", data.userID);
-                        setUserID(data.userID);
-                        setType("update");
-                        show(true);
-                        return;
+        setLoading(true);
+        if (loading == true){
+            return
+        }
+        else{
+            if (mode == "signup") {
+                // user wants to signup
+                if (username != "" || email != "" || password != "") {
+                    // check if valid email
+                    if (isValidEmail(email)) {
+                        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                username: username,
+                                email: email,
+                                password: password
+                            })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            localStorage.setItem("userID", data.userID);
+                            setUserID(data.userID);
+                            setType("update");
+                            show(true);
+                            return;
+                        }
+                        else {
+                            alert("An error occurred please try again later");
+                            return;
+                        }
                     }
-                    else{
-                        alert("An error occurred please try again later");
-                        return;
+                    else {
+                        setErrorText("Please enter a valid email")
+                        showError(true);
                     }
+                    setLoading(false);
                 }
                 else {
-                    setErrorText("Please enter a valid email")
+                    setErrorText("Please provide all the vields")
                     showError(true);
                 }
             }
-            else {
-                setErrorText("Please provide all the vields")
-                showError(true);
-            }
-        }
-        else if (mode == "signin") {
-            // user wants to sign in
-            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-in`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    password: password
-                })
-            });
-            if (res.ok){
-                const data = await res.json();
-                localStorage.setItem("userID", data.userID);
-                localStorage.setItem("birthInfoProvided", "true");
-                router.push("/pages/chat");
-                return;
-            }
-            else{
-                alert("An error occurred please try again later.");
-                return;
+            else if (mode == "signin") {
+                // user wants to sign in
+                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-in`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("userID", data.userID);
+                    localStorage.setItem("birthInfoProvided", "true");
+                    setLoading(false);
+                    router.push("/pages/chat");
+                    return;
+                }
+                else {
+                    setLoading(false);
+                    alert("An error occurred please try again later.");
+                    return;
+                }
             }
         }
     }
     if (show == true) {
-        return <BirthdayBox userData={userData} userID={userID} type={type}/>
+        return <BirthdayBox userData={userData} userID={userID} type={type} />
     }
     return (
         <div className="auth-card">
@@ -189,7 +199,7 @@ export function AuthCard({ mode, setMode, showText }) {
                             type={showPw ? "text" : "password"}
                             placeholder="Enter your password"
                             value={password}
-                            onChange={(e) => e.target.value}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
                         <button
                             type="button"
@@ -204,9 +214,22 @@ export function AuthCard({ mode, setMode, showText }) {
                     </div>
                 </div>
                 {error && <div className="error-text">{errorText}</div>}
-                <button type="submit" className="primary-btn" onClick={() => handleSubmitClick()}>
-                    {mode === "signin" ? "Sign in" : "Create account"}
-                    <span className="arrow">→</span>
+                <button
+                    type="submit"
+                    className="primary-btn"
+                    onClick={() => handleSubmitClick()}
+                    style={loading == true ? { backgroundColor: "grey" } : null}
+                >
+                    {loading == true ? (
+                        <div className="button-loader-wrapper">
+                            <div className="button-loader"></div>
+                        </div>
+                    ) : (
+                        <>
+                            {mode === "signin" ? "Sign in" : "Create account"}
+                            <span className="arrow">→</span>
+                        </>
+                    )}
                 </button>
             </form>
 

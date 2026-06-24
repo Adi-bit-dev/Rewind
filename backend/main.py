@@ -125,14 +125,14 @@ async def signUp(data: SignUpData):
         )
 # payload_structure
 class SignInData(BaseModel):
-    email: str
-    password: str | None
+    username: str
+    password: str
 # sign in endpoint
 @app.post("/sign-in")
 async def signIn(data:SignInData):
-    if data.email != None or data.password != None:
+    if data.username != None or data.password != None:
         try:
-            userExists = userCollection.find_one({"email": data.email})
+            userExists = userCollection.find_one({"username": data.username})
             if userExists:
                 # verify the credentials
                 if data.password == userExists["password"]:
@@ -140,7 +140,7 @@ async def signIn(data:SignInData):
                         status_code=200,
                         content={
                             "message": "Success",
-                            "userID": userExists["_id"]
+                            "userID": str(userExists["_id"])
                         }
                     )
                 else:
@@ -153,7 +153,8 @@ async def signIn(data:SignInData):
                     status_code=404,
                     content={"message": "User not found"}
                 )
-        except:
+        except Exception as e:
+            print(e)
             return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
