@@ -21,7 +21,7 @@ export default function BirthdayBox({ userData, type = "google", userID }) {
 
     const handleNext = async () => {
         const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
-        if (type="google"){
+        if (type=="google"){
             if (day != "" && month != "" && year != "" && isvalidYear && userData) {
                 // when everything is valid
                 setLoading(true);
