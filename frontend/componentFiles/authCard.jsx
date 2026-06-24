@@ -104,7 +104,7 @@ export function AuthCard({ mode, setMode, showText }) {
                 const data = await res.json();
                 localStorage.setItem("userID", data.userID);
                 localStorage.setItem("birthInfoProvided", "true");
-                router.push("/chat");
+                router.push("/pages/chat");
                 return;
             }
             else{

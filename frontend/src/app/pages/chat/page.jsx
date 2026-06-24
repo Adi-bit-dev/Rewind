@@ -1,5 +1,260 @@
-export default function ChatPage(){
-    return(
-        <>I am chat page</>
-    )
+"use client"
+import { useState, useEffect } from "react";
+import {
+    SquarePen,
+    Plus,
+    MessageSquare,
+    ListOrdered,
+    Camera,
+    BarChart3,
+    User,
+    Settings,
+    Clock,
+    Sparkles,
+    ChevronDown,
+    History,
+    MoreVertical,
+    ArrowRight,
+    Menu,
+    X,
+} from "lucide-react";
+import "../../../../componentStyles/landingPage.css";
+import "../../../../componentStyles/chatPages.css"
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+
+const messages = [
+    { who: "user", text: "I'm overwhelmed right now.", time: "10:30 AM" },
+    {
+        who: "bot",
+        text:
+            "I remember that feeling.\nYou were worrying about exams, Mangaka, and the future all at once. You handled it back then.",
+        time: "10:31 AM",
+    },
+    {
+        who: "user",
+        text: "Did you really think\nI could pull it off?",
+        time: "10:32 AM",
+    },
+    {
+        who: "bot",
+        text:
+            "You always doubted yourself.\nBut every time, you proved yourself wrong.",
+        time: "10:32 AM",
+    },
+];
+
+const navItems = [
+    { icon: MessageSquare, label: "Chat", active: true },
+    // { icon: ListOrdered, label: "Timeline" },
+    // { icon: Camera, label: "Snapshots" },
+    // { icon: BarChart3, label: "Insights" },
+    // { icon: User, label: "Profile" },
+    { icon: Settings, label: "Settings" },
+];
+
+const selves = [
+    { label: "Current Self", date: "Now", active: true },
+    // { label: "17 y/o Self", date: "May 2024" },
+    // { label: "16 y/o Self", date: "May 2023" },
+    // { label: "15 y/o Self", date: "May 2022" },
+];
+
+export default function ChatPage() {
+    const [open, setOpen] = useState(false);
+    const [username, setUsername] = useState(null);
+    const [plan, setPlan] = useState("basic");
+    const [profilePic, setProfilePic] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [timelines, setTimeLines] = useState([]);
+    const { data: session } = useSession();
+    const router = useRouter();
+    useEffect(() => {
+        const google_username = session?.user?.name;
+        const google_profile_pic = session?.user?.image;
+        setProfilePic(google_profile_pic);
+        setUsername(google_username);
+
+        if (typeof window != "undefined") {
+            // when we user has not logged in with google
+            async function getUserData() {
+                const userID = localStorage.getItem("userID");
+                if (!userID) {
+                    router.push("/pages/authPage");
+                    return;
+                }
+                else {
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            userID: userID,
+                            type: "default"
+                        })
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        console.log("Retreived data from rewind: ", data);
+                        if (session == null) {
+                            setProfilePic(data.profilePic);
+                            setUsername(data.username);
+                            setPlan(data.plan);
+                            setTimeLines(data.timelines);
+                        }
+                        else {
+                            setPlan(data.plan);
+                            setTimeLines(data.timelines);
+                        }
+                    }
+                    setLoading(false);
+                }
+            }
+            getUserData(); // call the function
+        }
+    }, [session]);
+    return (
+        <div className="chatpage">
+            <aside
+                className={`chatpage__sidebar ${open ? "chatpage__sidebar--open" : ""}`}
+            >
+                <div className="sidebar__brand">
+                    <div className="sidebar__brand-left">
+                        <div className="sidebar__logo">H|</div>
+                        <div>
+                            <div className="sidebar__brand-name">Rewind</div>
+                            <div className="sidebar__brand-tag">Talk to your past.</div>
+                        </div>
+                    </div>
+                    <button
+                        className="sidebar__edit"
+                        aria-label="Close menu"
+                        onClick={() => setOpen(false)}
+                    >
+                        {open ? <X size={16} /> : <SquarePen size={15} />}
+                    </button>
+                </div>
+
+                <button className="sidebar__newchat">
+                    New Timeline <Plus size={16} />
+                </button>
+
+                <nav className="sidebar__nav">
+                    {navItems.map((it) => (
+                        <button
+                            key={it.label}
+                            className={`sidebar__nav-item ${it.active ? "sidebar__nav-item--active" : ""}`}
+                        >
+                            <it.icon size={16} />
+                            {it.label}
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="sidebar__section-title">Your Selves</div>
+                <div className="sidebar__selves">
+                    {selves.map((s) => (
+                        <div
+                            key={s.label}
+                            className={`selves__item ${s.active ? "selves__item--active" : ""}`}
+                        >
+                            <span className="selves__dot" />
+                            <span className="selves__label">
+                                <Clock size={14} /> {s.label}
+                            </span>
+                            <span className="selves__date">{s.date}</span>
+                        </div>
+                    ))}
+                    {timelines.length > 5 && (
+                        <button className="sidebar__viewall">View All</button>
+                    )}
+                </div>
+
+                {loading == false && plan == "basic" && (
+                    <div className="sidebar__upgrade">
+                        <div className="upgrade__head">
+                            <Sparkles size={16} />
+                            <div>
+                                <div className="upgrade__title">Unlock Full Experience</div>
+                                <p className="upgrade__desc">
+                                    Save unlimited memories, chat with past selves, and more.
+                                </p>
+                            </div>
+                        </div>
+                        <button className="upgrade__btn">Upgrade to Premium</button>
+                    </div>
+                )}
+
+                <div className="sidebar__user">
+                    <div className="user__avatar">
+                        {profilePic ? (
+                            <img src={profilePic} alt="I" />
+                        ) : (
+                            username?.charAt(0).toUpperCase()
+                        )}
+                    </div>
+                    <div className="user__info">
+                        <div className="user__name">{username}</div>
+                        <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
+                    </div>
+                </div>
+            </aside>
+
+            <div
+                className={`chatpage__backdrop ${open ? "chatpage__backdrop--show" : ""}`}
+                onClick={() => setOpen(false)}
+            />
+
+            <main className="chatpage__main">
+                <header className="chatmain__header">
+                    <button
+                        className="chatpage__menu-btn"
+                        aria-label="Open menu"
+                        onClick={() => setOpen(true)}
+                    >
+                        <Menu size={18} />
+                    </button>
+                    <div className="chatmain__avatar">H|</div>
+                    <div className="chatmain__who">
+                        <div className="chatmain__name">Your Past Self</div>
+                        <div className="chatmain__status">Online</div>
+                    </div>
+                    <div className="chatmain__actions">
+                        <button aria-label="History">
+                            <History size={18} />
+                        </button>
+                        <button aria-label="More">
+                            <MoreVertical size={18} />
+                        </button>
+                    </div>
+                </header>
+
+                <div className="chatmain__body">
+                    {messages.map((m, i) => (
+                        <div key={i} className={`msg msg--${m.who}`}>
+                            <div className="msg__bubble">{m.text}</div>
+                            <span className="msg__time">{m.time}</span>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="chatmain__inputwrap">
+                    <form
+                        className="chatmain__input"
+                        onSubmit={(e) => e.preventDefault()}
+                    >
+                        <input type="text" placeholder="Message your past self..." />
+                        <button
+                            type="submit"
+                            className="chatmain__send"
+                            aria-label="Send"
+                        >
+                            <ArrowRight size={18} />
+                        </button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    );
 }

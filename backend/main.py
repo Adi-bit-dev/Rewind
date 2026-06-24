@@ -5,14 +5,27 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi import BackgroundTasks
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
 from utils.extract import extract_update_characteristic_file
 from utils.prompts import generate_memory_extraction_prompt, generate_main_prompt
 from utils.memory import search_memory, create_memory, delete_YearMemory
 from utils.utility import create_characteristics_document
 import pymongo
+from typing import Optional
 
 app = FastAPI()
+
+# add the middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 groq_apiKey = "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"
 tempCache = []
@@ -59,9 +72,9 @@ def processText(text, userID, characterData, messageID):
 # payload_structure
 class SignUpData(BaseModel):
     username: str
-    profile_pic: str
+    profile_pic: str | None
     email: str
-    password: str
+    password: Optional[str] = None
     day: str
     year: str
     month: str
@@ -84,14 +97,16 @@ async def signUp(data: SignUpData):
                     "profilePicture": data.profile_pic,
                     "username": data.username,
                     "password": data.password,
-                    "DOB": {
-                        "Month": data.month,
-                        "Year": data.year,
-                        "Day": data.day
-                    }
+                    "timelines": [],
+                    "plan": "basic"
                 })
+                DOB =  {
+                    "Month": data.month,
+                    "Year": data.year,
+                    "Day": data.day
+                },
                 # create the charcateristics collection as well
-                create_characteristics_document(userID=user.inserted_id, username=data.username)
+                create_characteristics_document(userID=user.inserted_id, username=data.username, DOB=DOB)
                 return JSONResponse(
                     status_code=200,
                     content={"message": "Success", "userID": user.inserted_id}
@@ -109,7 +124,7 @@ async def signUp(data: SignUpData):
 # payload_structure
 class SignInData(BaseModel):
     email: str
-    password: str
+    password: str | None
 # sign in endpoint
 @app.post("/sign-in")
 async def signIn(data:SignInData):
@@ -159,7 +174,7 @@ async def google_login(data:SignUpData):
                         "message": "Success",
                         "username": user["username"],
                         "email": user["email"],
-                        "userID": user["_id"]
+                        "userID": str(user["_id"])
                     }
                 )
             else:
@@ -167,7 +182,9 @@ async def google_login(data:SignUpData):
                 user = userCollection.insert_one({
                     "email": data.email,
                     "profilePicture": data.profile_pic,
-                    "username": data.username
+                    "username": data.username,
+                    "timelines": [],
+                    "plan": "basic"
                 })
                 # create the charcateristics collection as well
                 create_characteristics_document(userID=user.inserted_id, username=data.username)
@@ -177,10 +194,11 @@ async def google_login(data:SignUpData):
                         "message": "Success",
                         "username": data.username,
                         "email": data.email,
-                        "userID": user.inserted_id
+                        "userID": str(user.inserted_id)
                     }
                 )
-        except:
+        except Exception as e:
+             print("Encountered error: ", e)
              return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
@@ -354,8 +372,8 @@ def update(data: updateUserInfo):
         user = userCollection.find_one({"_id": ObjectId(data.userID)})
         if user:
             if data.field == "DOB":
-                userCollection.update_one(
-                    {"_id": ObjectId(data.userID)},
+                userCharacteristics.update_one(
+                    {"targetUser": ObjectId(data.userID)},
                     {
                         "$set": {
                             "DOB": data.payload
@@ -377,3 +395,34 @@ def update(data: updateUserInfo):
                     "message": "Data not provided"
                 }
             )
+class retreiveUserInfo(BaseModel):
+    userID: str
+    type: str
+@app.post("/retreive-user-data")
+def retreiveData(data: retreiveUserInfo):
+    if data.userID == None:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Data not provided"}
+        )
+    else:
+        # proceed to check if user exists
+        user = userCollection.find_one({"_id": ObjectId(data.userID)})
+        if user == None:
+            return JSONResponse(
+                status_code=404,
+                content={"message": "User not found"}
+            )
+        else:
+            if data.type == "default":
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "username": user["username"],
+                        "timelines": user["timelines"],
+                        "profilePic": user["profilePicture"],
+                        "plan": user["plan"]
+                    }
+                )
+            else:
+                pass

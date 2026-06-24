@@ -45,7 +45,7 @@ export default function BirthdayBox({ userData, type = "google", userID }) {
                     localStorage.setItem("userID", data.userID);
                     console.log('Received data from rewind backend: ', data);
                     setLoading(false);
-                    router.push("/chat");
+                    router.push("/pages/chat");
                     return
                 }
                 else {
@@ -78,7 +78,7 @@ export default function BirthdayBox({ userData, type = "google", userID }) {
             });
             if (res.ok){
                 console.log("Success");
-                router.push("/chat");
+                router.push("/pages/chat");
                 return;
             }
             else{

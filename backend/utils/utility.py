@@ -4,14 +4,10 @@ mongoClient = pymongo.MongoClient("mongodb+srv://stevejonsonmyemail_db_user:5U1i
 database = mongoClient["Notely"]
 characteristics_collection = database["characteristics"]
 
-def create_characteristics_document(userID, username):
+def create_characteristics_document(userID, username, DOB = {}):
     document = {
         "Name": username,
-        "DOB": {
-            "Month": "",
-            "Year": "",
-            "Day": ""
-        },
+        "DOB": DOB,
         "Country": "",
         "Occupation": "",
         "Personality": {
