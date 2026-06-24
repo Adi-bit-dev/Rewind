@@ -2,39 +2,72 @@
 import { useState, useEffect } from "react";
 import { handleSignIn } from "../utils/utility";
 import { useSession } from "next-auth/react";
+import { isValidEmail } from "../utils/utility";
 import BirthdayBox from "./birthdayBox";
 import "../componentStyles/authCardStyles.css";
 
 export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
-    const [show, setShow] = useState(true);
+    const [show, setShow] = useState(false);
     const [userData, setUserData] = useState({});
+
+    const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, showError] = useState(false);
+    const [errorText, setErrorText] = useState("");
     const { data: session } = useSession();
     const onSubmit = (e) => {
         e.preventDefault();
     };
-    useEffect(() => {
-        if (typeof window != "undefined") {
-            const showBox = localStorage.getItem("ShowBirthDayBox") == "true";
-            // setShow(showBox);
-        }
-    }, []);
     // this useEffect is for session related stuff
-    useEffect(()=> {
+    useEffect(() => {
         const email = session?.user?.email;
         const profilePic = session?.user?.image;
         const username = session?.user?.name
-
         const data = {
             email: email,
             profilePic: profilePic,
             username: username
         }
-        setUserData(data);
+        const accessToken = localStorage.getItem('accessToken');
+        const birthInfoProvided = localStorage.getItem("birthInfoProvided") == "true";
+        if ((session || accessToken) && birthInfoProvided == false) {
+            console.log("User has already logged in")
+            setShow(true);
+            setUserData(data);
+        }
+        else {
+            setShow(false);
+        }
     }, [session]);
+    useEffect(() => {
+        showText(!show);
+    }, [show, showText]);
+    async function handleSubmitClick() {
+        if (mode == "signup") {
+            // user wants to signup
+            if (username == "" || email == "" || password == "") {
+                // check if valid email
+                if (isValidEmail(email)) {
+
+                }
+                else {
+                    setErrorText("Please enter a valid email")
+                    showError(true);
+                }
+            }
+            else {
+                setErrorText("Please provide all the vields")
+                showError(true);
+            }
+        }
+        else if (mode == "signin") {
+            // user wants to sign in
+        }
+    }
     if (show == true) {
-        showText(false);
-        return <BirthdayBox userData={userData}/>
+        return <BirthdayBox userData={userData} />
     }
     return (
         <div className="auth-card">
@@ -65,7 +98,13 @@ export function AuthCard({ mode, setMode, showText }) {
                                     <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
                                 </svg>
                             </span>
-                            <input id="email" type="email" placeholder="Enter your email" />
+                            <input
+                                id="email"
+                                type="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
                         </div>
                     </div>
                 )}
@@ -78,7 +117,13 @@ export function AuthCard({ mode, setMode, showText }) {
                                 <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
                             </svg>
                         </span>
-                        <input id="username" type="text" placeholder="Enter your username" />
+                        <input
+                            id="username"
+                            type="text"
+                            placeholder="Enter your username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                        />
                     </div>
                 </div>
 
@@ -96,6 +141,8 @@ export function AuthCard({ mode, setMode, showText }) {
                             id="password"
                             type={showPw ? "text" : "password"}
                             placeholder="Enter your password"
+                            value={password}
+                            onChange={(e) => e.target.value}
                         />
                         <button
                             type="button"
@@ -109,8 +156,8 @@ export function AuthCard({ mode, setMode, showText }) {
                         </button>
                     </div>
                 </div>
-
-                <button type="submit" className="primary-btn">
+                {error && <div className="error-text">{errorText}</div>}
+                <button type="submit" className="primary-btn" onClick={() => handleSubmitClick()}>
                     {mode === "signin" ? "Sign in" : "Create account"}
                     <span className="arrow">→</span>
                 </button>

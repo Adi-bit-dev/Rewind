@@ -185,3 +185,9 @@
     padding: 15px 20px;
   }
 }
+
+.error-text {
+  color: red;
+  padding: 8px;
+  font-size: 14px;
+}

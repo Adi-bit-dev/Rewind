@@ -1,6 +1,5 @@
 "use client"
 import { useState, useEffect } from "react";
-import { isValidDate } from "../utils/utility";
 import "../componentStyles/birthdayBoxStyles.css";
 
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -16,17 +15,47 @@ export default function BirthdayBox({ userData }) {
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
     const [enabled, setEnabled] = useState(false);
+    const [loading, setLoading] = useState(false);
     const handleNext = async () => {
-        if (isValidDate(day, month, year) && userData){
+        const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
+        if (day != "" && month != "" && year != "" && isvalidYear && userData) {
             // when everything is valid
-            const res = await fetch()
+            setLoading(true);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/google-login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: userData.username,
+                    profile_pic: userData.profilePic,
+                    email: userData.email,
+                    day: day,
+                    year: year,
+                    month: month,
+                })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                localStorage.setItem("birthInfoProvided", "true");
+                console.log('Received data from rewind backend: ', data);
+                setLoading(false);
+                return
+            }
+            else {
+                alert("An error occurred please try again later. ");
+                setLoading(false);
+                return
+            }
         }
-        else{
+        else {
+            // when it is not valid
             return
         }
     };
     useEffect(() => {
-        if (day != "" && month != "" && year != "" && isValidDate(day, month, year)) {
+        const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
+        if (day != "" && month != "" && year != "" && isvalidYear) {
             setEnabled(true);
         }
         else {
@@ -45,12 +74,12 @@ export default function BirthdayBox({ userData }) {
                             <line x1="3" y1="10" x2="21" y2="10" />
                         </svg>
                     </div>
-                    <button className="bb-close" aria-label="Close">
+                    {/* <button className="bb-close" aria-label="Close">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
-                    </button>
+                    </button> */}
                 </div>
 
                 <h2 className="bb-title">When were you born?</h2>
@@ -93,13 +122,19 @@ export default function BirthdayBox({ userData }) {
                 <div className="bb-divider" />
 
                 <div className="bb-actions">
-                    <button className="bb-next" onClick={handleNext} style={enabled == false ? { backgroundColor: "grey" } : null}>
-                        Next
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                            <polyline points="12 5 19 12 12 19" />
-                        </svg>
-                    </button>
+                    {loading ? (
+                        <div className="loader-wrapper">
+                            <div className="loader"></div>
+                        </div>
+                    ) : (
+                        <button className="bb-next" onClick={handleNext} style={enabled == false ? { backgroundColor: "grey" } : null}>
+                            Next
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="12 5 19 12 12 19" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
             </div>
         </div>
