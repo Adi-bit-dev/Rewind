@@ -1,5 +1,6 @@
 "use client"
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import "../componentStyles/birthdayBoxStyles.css";
 
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -10,47 +11,80 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
-export default function BirthdayBox({ userData }) {
+export default function BirthdayBox({ userData, type = "google", userID }) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
     const [enabled, setEnabled] = useState(false);
     const [loading, setLoading] = useState(false);
+    const router = useRouter();
+
     const handleNext = async () => {
         const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
-        if (day != "" && month != "" && year != "" && isvalidYear && userData) {
-            // when everything is valid
-            setLoading(true);
-            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/google-login`, {
+        if (type="google"){
+            if (day != "" && month != "" && year != "" && isvalidYear && userData) {
+                // when everything is valid
+                setLoading(true);
+                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/google-login`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: userData.username,
+                        profile_pic: userData.profilePic,
+                        email: userData.email,
+                        day: day,
+                        year: year,
+                        month: month,
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("birthInfoProvided", "true");
+                    localStorage.setItem("userID", data.userID);
+                    console.log('Received data from rewind backend: ', data);
+                    setLoading(false);
+                    router.push("/chat");
+                    return
+                }
+                else {
+                    alert("An error occurred please try again later. ");
+                    setLoading(false);
+                    return
+                }
+            }
+            else {
+                // when it is not valid
+                return
+            }
+        }
+        else{
+            // when we have to simply update the info
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/update-user-info`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: userData.username,
-                    profile_pic: userData.profilePic,
-                    email: userData.email,
-                    day: day,
-                    year: year,
-                    month: month,
+                    userID: userID,
+                    field: "DOB",
+                    payload: {
+                        "Month": month,
+                        "Year": year,
+                        "Day": day
+                    }
                 })
             });
-            if (res.ok) {
-                const data = await res.json();
-                localStorage.setItem("birthInfoProvided", "true");
-                console.log('Received data from rewind backend: ', data);
-                setLoading(false);
-                return
+            if (res.ok){
+                console.log("Success");
+                router.push("/chat");
+                return;
             }
-            else {
-                alert("An error occurred please try again later. ");
-                setLoading(false);
-                return
+            else{
+                alert("An error occurred please try again later");
+                return;
             }
-        }
-        else {
-            // when it is not valid
-            return
         }
     };
     useEffect(() => {

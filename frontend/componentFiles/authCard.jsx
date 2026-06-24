@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { handleSignIn } from "../utils/utility";
 import { useSession } from "next-auth/react";
 import { isValidEmail } from "../utils/utility";
+import { useRouter } from "next/navigation";
 import BirthdayBox from "./birthdayBox";
 import "../componentStyles/authCardStyles.css";
 
@@ -10,6 +11,8 @@ export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
     const [show, setShow] = useState(false);
     const [userData, setUserData] = useState({});
+    const [type, setType] = useState("google");
+    const [userID, setUserID] = useState(null);
 
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
@@ -17,6 +20,7 @@ export function AuthCard({ mode, setMode, showText }) {
     const [error, showError] = useState(false);
     const [errorText, setErrorText] = useState("");
     const { data: session } = useSession();
+    const router = useRouter();
     const onSubmit = (e) => {
         e.preventDefault();
     };
@@ -30,9 +34,9 @@ export function AuthCard({ mode, setMode, showText }) {
             profilePic: profilePic,
             username: username
         }
-        const accessToken = localStorage.getItem('accessToken');
+        const userID = localStorage.getItem('userID');
         const birthInfoProvided = localStorage.getItem("birthInfoProvided") == "true";
-        if ((session || accessToken) && birthInfoProvided == false) {
+        if ((session || userID) && birthInfoProvided == false) {
             console.log("User has already logged in")
             setShow(true);
             setUserData(data);
@@ -50,7 +54,29 @@ export function AuthCard({ mode, setMode, showText }) {
             if (username == "" || email == "" || password == "") {
                 // check if valid email
                 if (isValidEmail(email)) {
-
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            email: email,
+                            password: password
+                        })
+                    });
+                    if (res.ok){
+                        const data = await res.json();
+                        localStorage.setItem("userID", data.userID);
+                        setUserID(data.userID);
+                        setType("update");
+                        show(true);
+                        return;
+                    }
+                    else{
+                        alert("An error occurred please try again later");
+                        return;
+                    }
                 }
                 else {
                     setErrorText("Please enter a valid email")
@@ -64,10 +90,31 @@ export function AuthCard({ mode, setMode, showText }) {
         }
         else if (mode == "signin") {
             // user wants to sign in
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-in`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+            if (res.ok){
+                const data = await res.json();
+                localStorage.setItem("userID", data.userID);
+                localStorage.setItem("birthInfoProvided", "true");
+                router.push("/chat");
+                return;
+            }
+            else{
+                alert("An error occurred please try again later.");
+                return;
+            }
         }
     }
     if (show == true) {
-        return <BirthdayBox userData={userData} />
+        return <BirthdayBox userData={userData} userID={userID} type={type}/>
     }
     return (
         <div className="auth-card">

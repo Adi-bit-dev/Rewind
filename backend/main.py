@@ -1,4 +1,5 @@
 import json
+from bson import ObjectId
 from groq import Groq
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
@@ -93,7 +94,7 @@ async def signUp(data: SignUpData):
                 create_characteristics_document(userID=user.inserted_id, username=data.username)
                 return JSONResponse(
                     status_code=200,
-                    content={"message": "Success"}
+                    content={"message": "Success", "userID": user.inserted_id}
                 )
         except:
             return JSONResponse(
@@ -121,7 +122,8 @@ async def signIn(data:SignInData):
                     return JSONResponse(
                         status_code=200,
                         content={
-                            "message": "Success"
+                            "message": "Success",
+                            "userID": userExists["_id"]
                         }
                     )
                 else:
@@ -156,7 +158,8 @@ async def google_login(data:SignUpData):
                     content={
                         "message": "Success",
                         "username": user["username"],
-                        "email": user["email"]
+                        "email": user["email"],
+                        "userID": user["_id"]
                     }
                 )
             else:
@@ -173,7 +176,8 @@ async def google_login(data:SignUpData):
                     content={
                         "message": "Success",
                         "username": data.username,
-                        "email": data.email
+                        "email": data.email,
+                        "userID": user.inserted_id
                     }
                 )
         except:
@@ -331,4 +335,45 @@ def deleteMemory(data: deleteMemoryPayload):
             return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
+            )
+class updateUserInfo(BaseModel):
+    userID: str
+    field: str
+    payload: str | dict
+@app.post("/update-user-info")
+def update(data: updateUserInfo):
+    if data.userID == None or data.field == None:
+        return JSONResponse(
+            status_code=400,
+            content={
+                "message": "Data not provided"
+            }
+        )
+    else:
+        # proceed
+        user = userCollection.find_one({"_id": ObjectId(data.userID)})
+        if user:
+            if data.field == "DOB":
+                userCollection.update_one(
+                    {"_id": ObjectId(data.userID)},
+                    {
+                        "$set": {
+                            "DOB": data.payload
+                        }
+                    }
+                )
+            else:
+                pass
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "message": "Success"
+                }
+            )
+        else:
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "message": "Data not provided"
+                }
             )
