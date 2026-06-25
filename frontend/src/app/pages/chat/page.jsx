@@ -4,7 +4,6 @@ import {
     SquarePen,
     Plus,
     MessageSquare,
-    ListOrdered,
     Camera,
     BarChart3,
     User,
@@ -46,17 +45,13 @@ const messages = [
 
 const navItems = [
     { icon: MessageSquare, label: "Chat", active: true },
-    // { icon: ListOrdered, label: "Timeline" },
     // { icon: Camera, label: "Snapshots" },
     // { icon: BarChart3, label: "Insights" },
     // { icon: User, label: "Profile" },
     { icon: Settings, label: "Settings" },
 ];
 
-const selves = [
-    { label: "Current Self", date: "Now", active: true }
-];
-
+const currYear = new Date().getFullYear();
 export default function ChatPage() {
     const [open, setOpen] = useState(false);
     const [username, setUsername] = useState(null);
@@ -64,14 +59,14 @@ export default function ChatPage() {
     const [profilePic, setProfilePic] = useState(null);
     const [loading, setLoading] = useState(true);
     const [timelines, setTimeLines] = useState([]);
+    const [showMoreInfo, setShowMoreInfo] = useState(false);
+
     const { data: session } = useSession();
     const router = useRouter();
+    async function handleUpdateToPremiumClick() {
+        alert("Upgrade button clicked");
+    }
     useEffect(() => {
-        const google_username = session?.user?.name;
-        const google_profile_pic = session?.user?.image;
-        setProfilePic(google_profile_pic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
-        setUsername(google_username);
-
         if (typeof window != "undefined") {
             // when we user has not logged in with google
             async function getUserData() {
@@ -99,6 +94,7 @@ export default function ChatPage() {
                             setUsername(data.username);
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
+                            // console.log(data)
                         }
                         else {
                             setPlan(data.plan);
@@ -111,6 +107,9 @@ export default function ChatPage() {
             getUserData(); // call the function
         }
     }, [session]);
+    function handleToggleClick(){
+        alert("Toggle button clicked");
+    }
     return (
         <div className="chatpage">
             <aside
@@ -153,16 +152,18 @@ export default function ChatPage() {
 
                 <div className="sidebar__section-title">Your Selves</div>
                 <div className="sidebar__selves">
-                    {selves.map((s) => (
+                    {timelines.length > 0 && timelines.map((s, index) => (
                         <div
-                            key={s.label}
+                            key={index}
                             className={`selves__item ${s.active ? "selves__item--active" : ""}`}
                         >
                             <span className="selves__dot" />
                             <span className="selves__label">
-                                <Clock size={14} /> {s.label}
+                                <Clock size={14} /> {currYear - s.year == 0 ? "Current Self" : `${currYear - s.year} y/o self`}
                             </span>
-                            <span className="selves__date">{s.date}</span>
+                            <span className="selves__date">
+                                {s.date.day}/{s.date.month}/{s.date.year}
+                            </span>
                         </div>
                     ))}
                     {timelines.length > 5 && (
@@ -171,7 +172,7 @@ export default function ChatPage() {
                 </div>
 
                 {loading == false && plan == "basic" && (
-                    <div className="sidebar__upgrade">
+                    <div className="sidebar__upgrade" onClick={() => handleUpdateToPremiumClick()}>
                         <div className="upgrade__head">
                             <Sparkles size={16} />
                             <div>
@@ -193,9 +194,12 @@ export default function ChatPage() {
                             username?.charAt(0).toUpperCase()
                         )}
                     </div>
-                    <div className="user__info">
+                    <div className="user__info" onClick={()=> handleToggleClick()}>
                         <div className="user__name">{username}</div>
                         <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
+                        <div className="toggle-icon">
+                            <ChevronDown height={20} width={20} color="grey"/>
+                        </div>
                     </div>
                 </div>
             </aside>

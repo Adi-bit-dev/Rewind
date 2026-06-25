@@ -116,9 +116,16 @@ export function AuthCard({ mode, setMode, showText }) {
                     return;
                 }
                 else {
-                    setLoading(false);
-                    alert("An error occurred please try again later.");
-                    return;
+                    if (res.status == 404){
+                        setErrorText("Username or password incorrect");
+                        showError(true);
+                        return;
+                    }
+                    else{
+                        setLoading(false);
+                        alert("An error occurred please try again later.");
+                        return;
+                    }
                 }
             }
         }
