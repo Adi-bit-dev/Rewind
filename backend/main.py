@@ -13,6 +13,7 @@ from utils.memory import search_memory, create_memory, delete_YearMemory
 from utils.utility import create_characteristics_document
 import pymongo
 from typing import Optional
+from datetime import datetime
 
 app = FastAPI()
 
@@ -94,12 +95,22 @@ async def signUp(data: SignUpData):
                 )
             else:
                 # when user does not exist
+                currentYear = datetime.now().year
+                currentMonth = datetime.now().month
+                currentDay = datetime.now().day
                 user = userCollection.insert_one({
                     "email": data.email,
                     "profilePicture": data.profile_pic,
                     "username": data.username,
                     "password": data.password,
-                    "timelines": [],
+                    "timelines": [{
+                        "year": currentYear,
+                        "date": {
+                            "year": currentYear,
+                            "month": currentMonth,
+                            "day": currentDay
+                        }
+                    }],
                     "plan": "basic"
                 })
                 DOB =  {
@@ -182,11 +193,21 @@ async def google_login(data:SignUpData):
                 )
             else:
                 # when user does not exist create it
+                currentYear = datetime.now().year
+                currentMonth = datetime.now().month
+                currentDay = datetime.now().day
                 user = userCollection.insert_one({
                     "email": data.email,
                     "profilePicture": data.profile_pic,
                     "username": data.username,
-                    "timelines": [],
+                    "timelines": [{
+                        "year": currentYear,
+                        "date": {
+                            "year": currentYear,
+                            "month": currentMonth,
+                            "day": currentDay
+                        }
+                    }],
                     "plan": "basic"
                 })
                 # create the charcateristics collection as well
