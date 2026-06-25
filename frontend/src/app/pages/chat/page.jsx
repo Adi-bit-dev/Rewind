@@ -21,6 +21,7 @@ import "../../../../componentStyles/landingPage.css";
 import "../../../../componentStyles/chatPages.css"
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { TimelineBox } from "../../../../componentFiles/timeLine";
 
 const messages = [
     { who: "user", text: "I'm overwhelmed right now.", time: "10:30 AM" },
@@ -59,10 +60,17 @@ export default function ChatPage() {
     const [profilePic, setProfilePic] = useState(null);
     const [loading, setLoading] = useState(true);
     const [timelines, setTimeLines] = useState([]);
-    const [showMoreInfo, setShowMoreInfo] = useState(false);
+    const [messages, setMessages] = useState([]);
+    const [chatLoading, setChatLoading] = useState(false);
+    const [isCurrentSelf, setCurrentSelf] = useState(true);
 
     const { data: session } = useSession();
     const router = useRouter();
+    const [showMoreInfo, setShowMoreInfo] = useState(false);
+    const [showTimelineBox, setShowTimelineBox] = useState(false);
+    const [userText, setUserText] = useState("");
+    const [validInput, setValidInput] = useState(false);
+    const [messageLoading, setMessageLoading] = useState(false);
     async function handleUpdateToPremiumClick() {
         alert("Upgrade button clicked");
     }
@@ -88,7 +96,7 @@ export default function ChatPage() {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        console.log("Retreived data from rewind: ", data);
+                        // console.log("Retreived data from rewind: ", data);
                         if (session == null) {
                             setProfilePic(data.profilePic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
                             setUsername(data.username);
@@ -107,159 +115,202 @@ export default function ChatPage() {
             getUserData(); // call the function
         }
     }, [session]);
-    function handleToggleClick(){
+    function handleToggleClick() {
         alert("Toggle button clicked");
     }
+    async function handleMessageSendClick() {
+        console.log("User types message: ", userText);
+    }
     return (
-        <div className="chatpage">
-            <aside
-                className={`chatpage__sidebar ${open ? "chatpage__sidebar--open" : ""}`}
-            >
-                <div className="sidebar__brand">
-                    <div className="sidebar__brand-left">
-                        <div className="sidebar__logo">
-                            <img src="/bg_none_logo.png" alt="R" />
-                        </div>
-                        <div>
-                            <div className="sidebar__brand-name">Rewind</div>
-                            <div className="sidebar__brand-tag">Talk to your past.</div>
-                        </div>
-                    </div>
-                    <button
-                        className="sidebar__edit"
-                        aria-label="Close menu"
-                        onClick={() => setOpen(false)}
-                    >
-                        {open ? <X size={16} /> : <SquarePen size={15} />}
-                    </button>
-                </div>
-
-                <button className="sidebar__newchat">
-                    New Timeline <Plus size={16} />
-                </button>
-
-                <nav className="sidebar__nav">
-                    {navItems.map((it) => (
-                        <button
-                            key={it.label}
-                            className={`sidebar__nav-item ${it.active ? "sidebar__nav-item--active" : ""}`}
-                        >
-                            <it.icon size={16} />
-                            {it.label}
-                        </button>
-                    ))}
-                </nav>
-
-                <div className="sidebar__section-title">Your Selves</div>
-                <div className="sidebar__selves">
-                    {timelines.length > 0 && timelines.map((s, index) => (
-                        <div
-                            key={index}
-                            className={`selves__item ${s.active ? "selves__item--active" : ""}`}
-                        >
-                            <span className="selves__dot" />
-                            <span className="selves__label">
-                                <Clock size={14} /> {currYear - s.year == 0 ? "Current Self" : `${currYear - s.year} y/o self`}
-                            </span>
-                            <span className="selves__date">
-                                {s.date.day}/{s.date.month}/{s.date.year}
-                            </span>
-                        </div>
-                    ))}
-                    {timelines.length > 5 && (
-                        <button className="sidebar__viewall">View All</button>
-                    )}
-                </div>
-
-                {loading == false && plan == "basic" && (
-                    <div className="sidebar__upgrade" onClick={() => handleUpdateToPremiumClick()}>
-                        <div className="upgrade__head">
-                            <Sparkles size={16} />
+        <>
+            <div className="chatpage">
+                <aside
+                    className={`chatpage__sidebar ${open ? "chatpage__sidebar--open" : ""}`}
+                >
+                    <div className="sidebar__brand">
+                        <div className="sidebar__brand-left">
+                            <div className="sidebar__logo">
+                                <img src="/bg_none_logo.png" alt="R" />
+                            </div>
                             <div>
-                                <div className="upgrade__title">Unlock Full Experience</div>
-                                <p className="upgrade__desc">
-                                    Save unlimited memories, chat with past selves, and more.
-                                </p>
+                                <div className="sidebar__brand-name">Rewind</div>
+                                <div className="sidebar__brand-tag">Talk to your past.</div>
                             </div>
                         </div>
-                        <button className="upgrade__btn">Upgrade to Premium</button>
+                        <button
+                            className="sidebar__edit"
+                            aria-label="Close menu"
+                            onClick={() => setOpen(false)}
+                        >
+                            {open ? <X size={16} /> : <SquarePen size={15} />}
+                        </button>
                     </div>
-                )}
 
-                <div className="sidebar__user">
-                    <div className="user__avatar">
-                        {profilePic ? (
-                            <img src={profilePic} alt="I" />
-                        ) : (
-                            username?.charAt(0).toUpperCase()
+                    <button className="sidebar__newchat" onClick={() => setShowTimelineBox(true)}>
+                        New Timeline <Plus size={16} />
+                    </button>
+
+                    <nav className="sidebar__nav">
+                        {navItems.map((it) => (
+                            <button
+                                key={it.label}
+                                className={`sidebar__nav-item ${it.active ? "sidebar__nav-item--active" : ""}`}
+                            >
+                                <it.icon size={16} />
+                                {it.label}
+                            </button>
+                        ))}
+                    </nav>
+
+                    <div className="sidebar__section-title">Your Selves</div>
+                    <div className="sidebar__selves">
+                        {timelines.length > 0 && timelines.map((s, index) => (
+                            <div
+                                key={index}
+                                className={`selves__item ${s.active ? "selves__item--active" : ""}`}
+                                onClick={() => {
+                                    setCurrentSelf(currYear == s.year);
+                                }}
+                            >
+                                <span className="selves__dot" />
+                                <span className="selves__label">
+                                    <Clock size={14} />
+                                    {currYear - s.year == 0 ? "Current Self" : `${currYear - s.year} y/o self`}
+                                </span>
+                                <span className="selves__date">
+                                    {s.date.day}/{s.date.month}/{s.date.year}
+                                </span>
+                            </div>
+                        ))}
+                        {timelines.length > 5 && (
+                            <button className="sidebar__viewall">View All</button>
                         )}
                     </div>
-                    <div className="user__info" onClick={()=> handleToggleClick()}>
-                        <div className="user__name">{username}</div>
-                        <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
-                        <div className="toggle-icon">
-                            <ChevronDown height={20} width={20} color="grey"/>
+
+                    {loading == false && plan == "basic" && (
+                        <div className="sidebar__upgrade" onClick={() => handleUpdateToPremiumClick()}>
+                            <div className="upgrade__head">
+                                <Sparkles size={16} />
+                                <div>
+                                    <div className="upgrade__title">Unlock Full Experience</div>
+                                    <p className="upgrade__desc">
+                                        Save unlimited memories, chat with past selves, and more.
+                                    </p>
+                                </div>
+                            </div>
+                            <button className="upgrade__btn">Upgrade to Premium</button>
+                        </div>
+                    )}
+
+                    <div className="sidebar__user">
+                        <div className="user__avatar">
+                            {profilePic ? (
+                                <img src={profilePic} alt="I" />
+                            ) : (
+                                username?.charAt(0).toUpperCase()
+                            )}
+                        </div>
+                        <div className="user__info" onClick={() => handleToggleClick()}>
+                            <div className="user__name">{username}</div>
+                            <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
+                            <div className="toggle-icon">
+                                <ChevronDown height={20} width={20} color="grey" />
+                            </div>
                         </div>
                     </div>
-                </div>
-            </aside>
+                </aside>
 
-            <div
-                className={`chatpage__backdrop ${open ? "chatpage__backdrop--show" : ""}`}
-                onClick={() => setOpen(false)}
-            />
+                <div
+                    className={`chatpage__backdrop ${open ? "chatpage__backdrop--show" : ""}`}
+                    onClick={() => setOpen(false)}
+                />
 
-            <main className="chatpage__main">
-                <header className="chatmain__header">
-                    <button
-                        className="chatpage__menu-btn"
-                        aria-label="Open menu"
-                        onClick={() => setOpen(true)}
-                    >
-                        <Menu size={18} />
-                    </button>
-                    <div className="chatmain__avatar">
-                        <img src={profilePic} alt="P" />
-                    </div>
-                    <div className="chatmain__who">
-                        <div className="chatmain__name">Your Past Self</div>
-                        <div className="chatmain__status">Online</div>
-                    </div>
-                    <div className="chatmain__actions">
-                        <button aria-label="History">
-                            <History size={18} />
-                        </button>
-                        <button aria-label="More">
-                            <MoreVertical size={18} />
-                        </button>
-                    </div>
-                </header>
-
-                <div className="chatmain__body">
-                    {messages.map((m, i) => (
-                        <div key={i} className={`msg msg--${m.who}`}>
-                            <div className="msg__bubble">{m.text}</div>
-                            <span className="msg__time">{m.time}</span>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="chatmain__inputwrap">
-                    <form
-                        className="chatmain__input"
-                        onSubmit={(e) => e.preventDefault()}
-                    >
-                        <input type="text" placeholder="Message your past self..." />
+                <main className="chatpage__main">
+                    <header className="chatmain__header">
                         <button
-                            type="submit"
-                            className="chatmain__send"
-                            aria-label="Send"
+                            className="chatpage__menu-btn"
+                            aria-label="Open menu"
+                            onClick={() => setOpen(true)}
                         >
-                            <ArrowRight size={18} />
+                            <Menu size={18} />
                         </button>
-                    </form>
-                </div>
-            </main>
-        </div>
+                        <div className="chatmain__avatar">
+                            <img src={profilePic} alt="P" />
+                        </div>
+                        <div className="chatmain__who">
+                            <div className="chatmain__name">
+                                {isCurrentSelf == true ? "Your Current Self" : "Your Past Self"}
+                            </div>
+                            <div className="chatmain__status">Online</div>
+                        </div>
+                        <div className="chatmain__actions">
+                            <button aria-label="History">
+                                <History size={18} />
+                            </button>
+                            <button aria-label="More">
+                                <MoreVertical size={18} />
+                            </button>
+                        </div>
+                    </header>
+
+                    <div className="chatmain__body">
+                        {messages.length != 0 && chatLoading == false ? (
+                            messages.map((m, i) => (
+                                <div key={i} className={`msg msg--${m.who}`}>
+                                    <div className="msg__bubble">{m.text}</div>
+                                    <span className="msg__time">{m.time}</span>
+                                </div>
+                            ))
+                        ) : (
+                            <div style={{
+                                alignSelf: "center",
+                                justifySelf: "center",
+                                margin: "auto",
+                                fontSize: "20px",
+                                fontFamily: "cursive",
+                                color: "#80808094",
+                                textAlign: "center"
+                            }}>No chats yet. Start The conversation by sending a message</div>
+                        )}
+                    </div>
+
+                    <div className="chatmain__inputwrap">
+                        <form
+                            className="chatmain__input"
+                            onSubmit={(e) => e.preventDefault()}
+                        >
+                            <input
+                                type="text"
+                                placeholder="Message your past self..."
+                                value={userText}
+                                onChange={(e) => setUserText(e.target.value)}
+                            />
+                            <button
+                                type="submit"
+                                className="chatmain__send"
+                                aria-label="Send"
+                                onClick={() => handleMessageSendClick()}
+                                style={validInput != true || messageLoading == true ? { backgroundColor: "grey" } : null}
+                                disabled={validInput != true || messageLoading == true ? true : false}
+                            >
+                                <ArrowRight size={18} />
+                            </button>
+                        </form>
+                    </div>
+                </main>
+            </div>
+            {showTimelineBox == true && (
+                <>
+                    <div style={{
+                        backgroundColor: "#0000006e",
+                        position: "fixed",
+                        height: "100%",
+                        width: "100%",
+                        backdropFilter: "blur(2px)"
+                    }}></div>
+                    <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} />
+                </>
+            )}
+        </>
     );
 }

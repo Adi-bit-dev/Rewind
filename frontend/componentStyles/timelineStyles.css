@@ -1,0 +1,186 @@
+.tb-wrapper {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px;
+  position: absolute;
+  margin: auto;
+  align-self: anchor-center;
+  justify-self: center;
+  margin-top: 20px;
+}
+
+.tb-card {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 48px 56px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #111;
+  position: relative;
+  text-align: center;
+}
+
+.tb-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #555;
+  padding: 4px;
+  display: flex;
+}
+.tb-close:hover {
+  color: #111;
+}
+
+.tb-logo {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 28px;
+  color: #111;
+}
+
+.tb-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 14px 0;
+  letter-spacing: -0.02em;
+}
+
+.tb-subtitle {
+  font-size: 16px;
+  color: #777;
+  line-height: 1.5;
+  margin: 0 auto 36px;
+  max-width: 360px;
+}
+
+.tb-field {
+  text-align: left;
+  margin-bottom: 32px;
+}
+
+.tb-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #111;
+}
+
+.tb-input-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e5e5e5;
+  border-radius: 14px;
+  padding: 6px 18px;
+  transition: border-color 0.15s;
+}
+.tb-input-row:focus-within {
+  border-color: #111;
+}
+
+.tb-age-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 14px 0;
+  background: transparent;
+  color: #111;
+  width: 100%;
+  -moz-appearance: textfield;
+}
+.tb-age-input::-webkit-outer-spin-button,
+.tb-age-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.tb-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+  padding: 14px 22px 14px 12px;
+  font-size: 15px;
+  color: #111;
+  cursor: pointer;
+  outline: none;
+}
+
+.tb-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.tb-btn {
+  border-radius: 14px;
+  padding: 18px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.tb-cancel {
+  background: #fff;
+  color: #111;
+  border: 1px solid #e5e5e5;
+}
+.tb-cancel:hover {
+  background: #f7f7f7;
+}
+
+.tb-create {
+  background: #000;
+  color: #fff;
+  border: none;
+}
+.tb-create:hover {
+  background: #222;
+}
+
+@media (max-width: 520px) {
+  .tb-card {
+    padding: 32px 24px;
+  }
+  .tb-title {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 820px) {
+  .tb-wrapper {
+    margin: 15% auto auto;
+  }
+}
+
+.loader {
+  width: 24px;
+  height: 24px;
+  border: 3px solid white;
+  border-top: 3px solid black;
+  border-radius: 50%;
+  margin: auto;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

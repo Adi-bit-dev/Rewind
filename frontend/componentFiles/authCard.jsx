@@ -38,11 +38,14 @@ export function AuthCard({ mode, setMode, showText }) {
         const userID = localStorage.getItem('userID');
         const birthInfoProvided = localStorage.getItem("birthInfoProvided") == "true";
         if ((session || userID) && birthInfoProvided == false) {
-            console.log("User has already logged in")
+            // if user has loggedin but has not provided birth info
+            console.log("User has not provided birth info")
             setShow(true);
             setUserData(data);
         }
         else {
+            // user had provided birth info
+            console.log("user has provided birth info")
             setShow(false);
         }
     }, [session]);
