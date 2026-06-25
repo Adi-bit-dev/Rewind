@@ -448,5 +448,58 @@ def retreiveData(data: retreiveUserInfo):
                         "plan": user["plan"]
                     }
                 )
+            elif data.type == "isBirthProvided":
+                userDOB = user["DOB"]
             else:
                 pass
+class newTimelinePayload(BaseModel):
+    userID: str
+    year: int
+@app.post("/new-timeline")
+async def createNewTimeline(data: newTimelinePayload):
+    if data.userID == None or data.year == None:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Data not provided"}
+        )
+    else:
+        user = userCollection.find_one({"_id": ObjectId(data.userID)})
+        if user == None:
+            return JSONResponse(
+                status_code=404,
+                content={"message": "User not found"}
+            )
+        else:
+            currentYear = datetime.now().year
+            currentMonth = datetime.now().month
+            currentDay = datetime.now().day
+            # continue
+            userCollection.update_one(
+                {"_id": ObjectId(data.userID)},
+                {
+                    "$push": {
+                        "timelines": {
+                            "year": data.year,
+                            "date": {
+                                "year": currentYear,
+                                "month": currentMonth,
+                                "day": currentDay
+                            }
+                        }
+                    }
+                }
+            )
+            return JSONResponse(
+                status_code=200,
+                content={
+                    "message": "success",
+                    "timeline": {
+                        "year": data.year,
+                        "date": {
+                            "year": currentYear,
+                            "month": currentMonth,
+                            "day": currentDay
+                        }
+                    }
+                }
+            )
