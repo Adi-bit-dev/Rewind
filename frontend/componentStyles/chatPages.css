@@ -253,7 +253,7 @@
   flex: 1;
   min-width: 0;
   position: relative;
-  cursor: pointer;
+  /* cursor: pointer; */
 }
 
 .toggle-icon {
@@ -423,7 +423,7 @@
   background: #fff;
 }
 
-.chatmain__input input {
+.chatmain__input textarea {
   flex: 1;
   border: none;
   outline: none;

@@ -22,34 +22,14 @@ import "../../../../componentStyles/chatPages.css"
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { TimelineBox } from "../../../../componentFiles/timeLine";
-
-const messages = [
-    { who: "user", text: "I'm overwhelmed right now.", time: "10:30 AM" },
-    {
-        who: "bot",
-        text:
-            "I remember that feeling.\nYou were worrying about exams, Mangaka, and the future all at once. You handled it back then.",
-        time: "10:31 AM",
-    },
-    {
-        who: "user",
-        text: "Did you really think\nI could pull it off?",
-        time: "10:32 AM",
-    },
-    {
-        who: "bot",
-        text:
-            "You always doubted yourself.\nBut every time, you proved yourself wrong.",
-        time: "10:32 AM",
-    },
-];
+import { ProfileBox } from "../../../../componentFiles/profileBox";
 
 const navItems = [
     { icon: MessageSquare, label: "Chat", active: true },
+    { icon: User, label: "Profile" },
     // { icon: Camera, label: "Snapshots" },
     // { icon: BarChart3, label: "Insights" },
-    // { icon: User, label: "Profile" },
-    { icon: Settings, label: "Settings" },
+    // { icon: Settings, label: "Settings" },
 ];
 
 const now = new Date();
@@ -78,6 +58,7 @@ export default function ChatPage() {
 
     const [exclusionArray, setExclusionArray] = useState([]);
     const [selectedTimeline, setSelectedTimeLine] = useState(null);
+    const [showProfileBox, setShowProfileBox] = useState(false);
     async function handleUpdateToPremiumClick() {
         alert("Upgrade button clicked");
     }
@@ -143,6 +124,7 @@ export default function ChatPage() {
             text: ""
         }
         async function fetchInitialChat() {
+            setChatLoading(true);
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
                 method: "POST",
                 headers: {
@@ -152,15 +134,17 @@ export default function ChatPage() {
             });
             if (res.ok) {
                 const data = await res.json();
-                console.log("Retreived data: ", data.data);
-                setMessages(prev => [...prev, ...data.data]);
-                console.log("Retreived data from chat endpoint: ", data);
-                return;
+                // console.log("Retreived data: ", data.data);
+                setMessages(data.data);
+                setExclusionArray(data.data.map((obj) => {
+
+                }))
+                // console.log("Retreived data from chat endpoint: ", data);
             }
             else {
                 console.log("An error occurred");
-                return;
             }
+            setChatLoading(false);
         }
         fetchInitialChat(); // invoke the function
     }, [selectedTimeline]);
@@ -179,7 +163,7 @@ export default function ChatPage() {
             role: "user",
             text: userText
         }
-        setMessages(prev => [...prev, ...dataUser])
+        setMessages(prev => [...prev, dataUser])
         const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
             method: "POST",
             headers: {
@@ -235,7 +219,10 @@ export default function ChatPage() {
                         </button>
                     </div>
 
-                    <button className="sidebar__newchat" onClick={() => setShowTimelineBox(true)}>
+                    <button className="sidebar__newchat" onClick={() => {
+                        setOpen(false);
+                        setShowTimelineBox(true);
+                    }}>
                         New Timeline <Plus size={16} />
                     </button>
 
@@ -244,6 +231,12 @@ export default function ChatPage() {
                             <button
                                 key={it.label}
                                 className={`sidebar__nav-item ${it.active ? "sidebar__nav-item--active" : ""}`}
+                                onClick={(e) => {
+                                    if (e.currentTarget.textContent == "Profile"){
+                                        setOpen(false);
+                                        setShowProfileBox(true);
+                                    }
+                                }}
                             >
                                 <it.icon size={16} />
                                 {it.label}
@@ -303,9 +296,9 @@ export default function ChatPage() {
                         <div className="user__info" onClick={() => handleToggleClick()}>
                             <div className="user__name">{username}</div>
                             <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
-                            <div className="toggle-icon">
+                            {/* <div className="toggle-icon">
                                 <ChevronDown height={20} width={20} color="grey" />
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </aside>
@@ -334,7 +327,7 @@ export default function ChatPage() {
                             <div className="chatmain__status">Online</div>
                         </div>
                         <div className="chatmain__actions">
-                            <button aria-label="History">
+                            <button aria-label="History" onClick={() => setOpen(true)}>
                                 <History size={18} />
                             </button>
                             <button aria-label="More">
@@ -372,7 +365,7 @@ export default function ChatPage() {
                             className="chatmain__input"
                             onSubmit={(e) => e.preventDefault()}
                         >
-                            <input
+                            <textarea
                                 type="text"
                                 placeholder="Message your past self..."
                                 value={userText}
@@ -402,6 +395,18 @@ export default function ChatPage() {
                         backdropFilter: "blur(2px)"
                     }}></div>
                     <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} existingTimelines={timelines} />
+                </>
+            )}
+            {showProfileBox && (
+                <>
+                    <div style={{
+                        backgroundColor: "#0000006e",
+                        position: "fixed",
+                        height: "100%",
+                        width: "100%",
+                        backdropFilter: "blur(2px)"
+                    }}></div>
+                    <ProfileBox showProfile={setShowProfileBox}/>
                 </>
             )}
         </>

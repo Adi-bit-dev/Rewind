@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Rewind</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Inter, sans-serif;
+      }
+
+      body {
+        background: #f8f8f8;
+        color: #111;
+      }
+
+      .about {
+        max-width: 1250px;
+        margin: auto;
+        padding: 70px 30px;
+      }
+
+      .hero {
+        text-align: center;
+        margin-bottom: 80px;
+      }
+
+      .hero-logo img {
+        width: 70px;
+        margin-bottom: 25px;
+      }
+
+      .tag {
+        display: inline-block;
+        background: #111;
+        color: white;
+        padding: 8px 18px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+      }
+
+      .hero h1 {
+        font-size: 4rem;
+        max-width: 900px;
+        margin: auto;
+        line-height: 1.1;
+        font-weight: 700;
+      }
+
+      .hero-text {
+        margin: 35px auto 0;
+        max-width: 700px;
+        color: #666;
+        font-size: 1.1rem;
+        line-height: 1.8;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-bottom: 90px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 35px;
+        border-radius: 20px;
+        border: 1px solid #ececec;
+        transition: 0.3s;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+      }
+
+      .stat-card h2 {
+        margin-bottom: 15px;
+      }
+
+      .stat-card p {
+        color: #666;
+        line-height: 1.8;
+      }
+
+      .mission {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 40px;
+        margin-bottom: 100px;
+        align-items: center;
+      }
+
+      .section-title {
+        color: #777;
+        font-size: 0.85rem;
+        letter-spacing: 2px;
+        margin-bottom: 18px;
+        display: inline-block;
+      }
+
+      .mission h2 {
+        font-size: 2.8rem;
+        margin-bottom: 25px;
+      }
+
+      .mission p {
+        color: #666;
+        line-height: 1.9;
+        margin-bottom: 18px;
+      }
+
+      .mission-card {
+        background: #111;
+        color: white;
+        border-radius: 25px;
+        padding: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 320px;
+      }
+
+      .quote {
+        font-size: 1.5rem;
+        line-height: 1.7;
+        text-align: center;
+      }
+
+      .features {
+        margin-bottom: 100px;
+      }
+
+      .features > .section-title {
+        margin-bottom: 40px;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+      }
+
+      .feature {
+        background: white;
+        padding: 35px;
+        border-radius: 18px;
+        border: 1px solid #ececec;
+        transition: 0.3s;
+      }
+
+      .feature:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+      }
+
+      .feature h3 {
+        margin-bottom: 18px;
+      }
+
+      .feature p {
+        color: #666;
+        line-height: 1.8;
+      }
+
+      .cta {
+        background: white;
+        border: 1px solid #ececec;
+        border-radius: 28px;
+        text-align: center;
+        padding: 70px 40px;
+      }
+
+      .cta h2 {
+        font-size: 3rem;
+        margin-bottom: 20px;
+      }
+
+      .cta p {
+        max-width: 700px;
+        margin: auto;
+        color: #666;
+        line-height: 1.8;
+      }
+
+      .cta button {
+        margin-top: 35px;
+        background: #111;
+        color: white;
+        border: none;
+        padding: 16px 40px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: 0.3s;
+      }
+
+      .cta button:hover {
+        background: #000;
+        transform: translateY(-2px);
+      }
+
+      @media (max-width: 950px) {
+        .stats,
+        .feature-grid,
+        .mission {
+          grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+          font-size: 2.8rem;
+        }
+
+        .mission h2,
+        .cta h2 {
+          font-size: 2.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="about">
+      <div class="hero">
+        <div class="hero-logo">
+          <img src="/logo.jpeg" alt="Rewind Logo" />
+        </div>
+
+        <span class="tag">ABOUT REWIND</span>
+
+        <h1>Talk to the person you used to be.</h1>
+
+        <p class="hero-text">
+          Rewind lets you have meaningful conversations with your past self by
+          combining your memories, habits, conversations, and personal growth
+          into an AI that evolves with you over time.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <h2>Your Memories</h2>
+          <p>Securely stored and transformed into meaningful conversations.</p>
+        </div>
+
+        <div class="stat-card">
+          <h2>Your Timeline</h2>
+          <p>
+            Create multiple versions of yourself from different stages of life.
+          </p>
+        </div>
+
+        <div class="stat-card">
+          <h2>Your Growth</h2>
+          <p>
+            Watch your mindset, personality, and dreams evolve over the years.
+          </p>
+        </div>
+      </div>
+
+      <div class="mission">
+        <div class="mission-text">
+          <span class="section-title">OUR MISSION</span>
+
+          <h2>Technology should help you understand yourself.</h2>
+
+          <p>
+            Most AI assistants answer questions. Rewind preserves memories. We
+            believe your experiences deserve more than being forgotten inside
+            old chats and journals. Every conversation becomes another piece of
+            your personal story.
+          </p>
+
+          <p>
+            Our goal is to make self-reflection effortless, allowing anyone to
+            revisit past emotions, celebrate progress, and learn from previous
+            decisions.
+          </p>
+        </div>
+
+        <div class="mission-card">
+          <div class="quote">
+            "The person who understands your future best is the person you used
+            to be."
+          </div>
+        </div>
+      </div>
+
+      <div class="features">
+        <span class="section-title">WHAT YOU CAN DO</span>
+
+        <div class="feature-grid">
+          <div class="feature">
+            <h3>💬 Chat Across Time</h3>
+            <p>Hold conversations with previous versions of yourself.</p>
+          </div>
+
+          <div class="feature">
+            <h3>🧠 Memory Engine</h3>
+            <p>Important memories automatically become part of future chats.</p>
+          </div>
+
+          <div class="feature">
+            <h3>📅 Multiple Timelines</h3>
+            <p>Create timelines for different ages and life events.</p>
+          </div>
+
+          <div class="feature">
+            <h3>📈 Personal Growth</h3>
+            <p>See how your mindset changes throughout your life.</p>
+          </div>
+
+          <div class="feature">
+            <h3>🔒 Private by Design</h3>
+            <p>Your conversations remain yours and are securely stored.</p>
+          </div>
+
+          <div class="feature">
+            <h3>🤖 AI Memory Import</h3>
+            <p>Import summaries from ChatGPT and other AI assistants.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta">
+        <h2>Your future begins by remembering your past.</h2>
+
+        <p>
+          Start preserving your memories today and build a better conversation
+          with yourself tomorrow.
+        </p>
+
+        <button>Start Your Journey</button>
+      </div>
+    </section>
+  </body>
+</html>
