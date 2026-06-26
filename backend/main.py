@@ -459,7 +459,25 @@ def retreiveData(data: retreiveUserInfo):
                     }
                 )
             elif data.type == "isBirthProvided":
-                userDOB = user["DOB"]
+                pass
+            elif data.type == "profile":
+                username = user.get("username")
+                profilePic = user.get("profilePicture")
+                userDesc = user.get("desc")
+                user_characteristicsFile = userCharacteristics.find_one({"targetUser": ObjectId(data.userID)})
+                birthday = None
+                if user_characteristicsFile:
+                    birthday = user_characteristicsFile.get("DOB")
+                dataToSend = {
+                    "username": username,
+                    "profilePic": profilePic,
+                    "userDesc": userDesc,
+                    "birthDay": birthday
+                }
+                return JSONResponse(
+                    status_code=200,
+                    content={"data": dataToSend}
+                )
             else:
                 pass
 class newTimelinePayload(BaseModel):
