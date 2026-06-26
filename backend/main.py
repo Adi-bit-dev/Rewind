@@ -14,6 +14,8 @@ from utils.utility import create_characteristics_document
 import pymongo
 from typing import Optional
 from datetime import datetime
+from fastapi.encoders import jsonable_encoder
+import traceback
 
 app = FastAPI()
 
@@ -246,33 +248,33 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
         try:
             if data.isfirstBoot == True:
                 # when the it is a first sesssion boot
-                documents = chatCollections.find({
+                documents = list(chatCollections.find({
                     "targetUser": ObjectId(data.userID),
                     "_id": {
                         "$nin": data.exclusionArray
                     },
                     "year": data.year
-                }).sort("createdAt", -1).limit(10)
+                }).sort("createdAt", -1).limit(10))
                 userCharacter = userCharacteristics.find_one({
                     "targetUser": ObjectId(data.userID)
                 })
                 if userCharacter:
                     dataToCache = {
-                        "UserID": ObjectId(data.userID),
+                        "userID": ObjectId(data.userID),
                         "data": userCharacter
                     }
                     tempUserCharacterCache.append(dataToCache)
                 # load the last 5 messages on tempCache
-                userMessages = chatCollections.find({
+                userMessages = list(chatCollections.find({
                     "targetUser": ObjectId(data.userID),
                     "role": "user",
                     "year": data.year
-                }).sort("createdAt", -1).limit(5)
-                systemMessages = chatCollections.find({
+                }).sort("createdAt", -1).limit(5))
+                systemMessages = list(chatCollections.find({
                     "targetUser": ObjectId(data.userID),
                     "role": "system",
                     "year": data.year
-                }).sort("createdAt", -1).limit(5)
+                }).sort("createdAt", -1).limit(5))
                 # storage structure
                 finalData = {
                     "userID": ObjectId(data.userID),
@@ -282,19 +284,20 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 tempCache.append(finalData)
                 return JSONResponse(
                     status_code=200,
-                    content={
-                        "data": documents
-                    }
+                    content=jsonable_encoder(
+                        {"data": documents},
+                        custom_encoder={ObjectId: str}
+                    )
                 )
             else:
                 # when the user is still in a chat session
-                chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == data.userID), None)
-                characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == data.userID), None)
-                relevantMemories = search_memory(text=data.text, userID=data.userID)
+                chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == ObjectId(data.userID)), None)
+                characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == ObjectId(data.userID)), None)
+                relevantMemories = search_memory(text=data.text, userID=str(ObjectId(data.userID)))
                 # add user text to mongodb
                 newDoc = chatCollections.insert_one({
                     "role": "user",
-                    "targetID": ObjectId(data.userID),
+                    "targetUser": ObjectId(data.userID),
                     "text": data.text,
                     "year": data.year
                 })
@@ -339,7 +342,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                     }
                 )
         except Exception as e:
-            print(e)
+            traceback.print_exc()
             return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
