@@ -44,7 +44,7 @@
   font-weight: 700;
 }
 
-.sidebar__logo>img{
+.sidebar__logo > img {
   height: inherit;
   width: inherit;
   border-radius: inherit;
@@ -242,7 +242,7 @@
   font-size: 13px;
 }
 
-.user__avatar> img{
+.user__avatar > img {
   height: inherit;
   width: inherit;
   object-fit: cover;
@@ -256,7 +256,7 @@
   cursor: pointer;
 }
 
-.toggle-icon{
+.toggle-icon {
   position: absolute;
   top: 10px;
   right: 10px;
@@ -304,7 +304,7 @@
   font-weight: 700;
 }
 
-.chatmain__avatar> img{
+.chatmain__avatar > img {
   height: inherit;
   width: inherit;
   object-fit: cover;
@@ -378,7 +378,7 @@
   align-items: flex-end;
 }
 
-.msg--bot {
+.msg--system {
   align-self: flex-start;
   align-items: flex-start;
 }

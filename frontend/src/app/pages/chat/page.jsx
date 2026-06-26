@@ -52,7 +52,10 @@ const navItems = [
     { icon: Settings, label: "Settings" },
 ];
 
-const currYear = new Date().getFullYear();
+const now = new Date();
+const currYear = now.getFullYear();
+const currMonth = now.getMonth() + 1;
+const currDay = now.getDate();
 export default function ChatPage() {
     const [open, setOpen] = useState(false);
     const [username, setUsername] = useState(null);
@@ -126,9 +129,9 @@ export default function ChatPage() {
         alert("Toggle button clicked");
     }
     // this useEffect fetches intial chats
-    useEffect(()=> {
+    useEffect(() => {
         // worker chat fetch code
-        if (!userID){
+        if (!userID) {
             console.log("No userID found");
             return;
         }
@@ -147,12 +150,14 @@ export default function ChatPage() {
                 },
                 body: JSON.stringify(data)
             });
-            if (res.ok){
+            if (res.ok) {
                 const data = await res.json();
+                console.log("Retreived data: ", data.data);
+                setMessages(prev => [...prev, ...data.data]);
                 console.log("Retreived data from chat endpoint: ", data);
                 return;
             }
-            else{
+            else {
                 console.log("An error occurred");
                 return;
             }
@@ -160,8 +165,51 @@ export default function ChatPage() {
         fetchInitialChat(); // invoke the function
     }, [selectedTimeline]);
     async function handleMessageSendClick() {
-        console.log("User types message: ", userText);
+        if (!userID || userText == "" || messageLoading == true) {
+            return;
+        }
+        const data = {
+            text: userText,
+            isfirstBoot: false,
+            userID: userID,
+            year: currYear
+        }
+        setMessageLoading(true);
+        const dataUser = {
+            role: "user",
+            text: userText
+        }
+        setMessages(prev => [...prev, ...dataUser])
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+        if (res.ok) {
+            const data = await res.json();
+            const dataToStore = {
+                role: "system",
+                text: data.text
+            }
+            setMessages(prev => [...prev, ...dataToStore]);
+            console.log(data);
+        }
+        else {
+            alert("An error occurred. Please try again later while we try yo fix t");
+            return;
+        }
+        setMessageLoading(false);
     }
+    useEffect(() => {
+        if (userText != "") {
+            setValidInput(true);
+        }
+        else {
+            setValidInput(false);
+        }
+    }, [userText]);
     return (
         <>
             <div className="chatpage">
@@ -298,9 +346,12 @@ export default function ChatPage() {
                     <div className="chatmain__body">
                         {messages.length != 0 && chatLoading == false ? (
                             messages.map((m, i) => (
-                                <div key={i} className={`msg msg--${m.who}`}>
+                                <div key={i} className={`msg msg--${m.role}`}>
                                     <div className="msg__bubble">{m.text}</div>
-                                    <span className="msg__time">{m.time}</span>
+                                    <span
+                                        className="msg__time" style={m.role == "user" ? { marginRight: "5px" } : { marginLeft: "15px" }}>
+                                        {currDay}/{currMonth}/{selectedTimeline}
+                                    </span>
                                 </div>
                             ))
                         ) : (
@@ -350,7 +401,7 @@ export default function ChatPage() {
                         width: "100%",
                         backdropFilter: "blur(2px)"
                     }}></div>
-                    <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} existingTimelines={timelines}/>
+                    <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} existingTimelines={timelines} />
                 </>
             )}
         </>
