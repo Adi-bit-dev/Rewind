@@ -238,40 +238,44 @@ class chatPayload(BaseModel):
     isfirstBoot: bool = True
     exclusionArray: list = []
     userID: str
+    year: int
 # chat endpoint -> the core of everything
 @app.post("/chat")
 async def main(data: chatPayload, bgTask: BackgroundTasks):
-    if data.text != "" and data.userID != None:
+    if data.userID != None:
         try:
             if data.isfirstBoot == True:
                 # when the it is a first sesssion boot
                 documents = chatCollections.find({
-                    "targetUser": data.userID,
+                    "targetUser": ObjectId(data.userID),
                     "_id": {
                         "$nin": data.exclusionArray
-                    }
+                    },
+                    "year": data.year
                 }).sort("createdAt", -1).limit(10)
                 userCharacter = userCharacteristics.find_one({
-                    "targetUser": data.userID
+                    "targetUser": ObjectId(data.userID)
                 })
                 if userCharacter:
                     dataToCache = {
-                        "UserID": data.userID,
+                        "UserID": ObjectId(data.userID),
                         "data": userCharacter
                     }
                     tempUserCharacterCache.append(dataToCache)
                 # load the last 5 messages on tempCache
                 userMessages = chatCollections.find({
-                    "targetUser": data.userID,
-                    "role": "user"
+                    "targetUser": ObjectId(data.userID),
+                    "role": "user",
+                    "year": data.year
                 }).sort("createdAt", -1).limit(5)
                 systemMessages = chatCollections.find({
-                    "targetUser": data.userID,
-                    "role": "system"
+                    "targetUser": ObjectId(data.userID),
+                    "role": "system",
+                    "year": data.year
                 }).sort("createdAt", -1).limit(5)
                 # storage structure
                 finalData = {
-                    "userID": data.userID,
+                    "userID": ObjectId(data.userID),
                     "userMessages": userMessages,
                     "AIMessages": systemMessages
                 }
@@ -290,8 +294,9 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 # add user text to mongodb
                 newDoc = chatCollections.insert_one({
                     "role": "user",
-                    "targetID": data.userID,
-                    "text": data.text
+                    "targetID": ObjectId(data.userID),
+                    "text": data.text,
+                    "year": data.year
                 })
                 if chatDataFromCache == None:
                     return JSONResponse(
@@ -321,9 +326,10 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 generatedText = response.choices[0].message.content
                 # add it to mongodb
                 chatCollections.insert_one({
-                    "targetUser": data.userID,
+                    "targetUser": ObjectId(data.userID),
                     "role": "system",
-                    "text": generatedText
+                    "text": generatedText,
+                    "year": data.year
                 })
                 return JSONResponse(
                     status_code=200,
@@ -332,7 +338,8 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                         "text": generatedText
                     }
                 )
-        except:
+        except Exception as e:
+            print(e)
             return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
