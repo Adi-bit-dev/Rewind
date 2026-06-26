@@ -2,18 +2,26 @@
 import { useState } from "react";
 import "../componentStyles/timelineStyles.css";
 
-export function TimelineBox({ showTimeline, setTimelines }) {
+export function TimelineBox({ showTimeline, setTimelines, existingTimelines }) {
     const [age, setAge] = useState("17");
     const [loading, setLoading] = useState(false);
     const [unit, setUnit] = useState("years old");
     const [showError, setShowError] = useState("");
     const [errorText, setErrorText] = useState(false);
-
+    const currDate = new Date().getFullYear();
+    const existingAgesArray = existingTimelines.map((obj)=>{
+        return currDate - obj.year
+    });
     const handleCreate = async () => {
         const year = new Date().getFullYear() - Number(age);
         const userID = localStorage.getItem("userID");
         if (Number(age) <= 5) {
             setErrorText("Please enter an age above than 5.");
+            setShowError(true);
+            return;
+        }
+        if (existingAgesArray.includes(Number(age))){
+            setErrorText("The entered age already exists");
             setShowError(true);
             return;
         }

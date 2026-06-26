@@ -63,6 +63,7 @@ export default function ChatPage() {
     const [messages, setMessages] = useState([]);
     const [chatLoading, setChatLoading] = useState(false);
     const [isCurrentSelf, setCurrentSelf] = useState(true);
+    const [userID, setUserID] = useState(null);
 
     const { data: session } = useSession();
     const router = useRouter();
@@ -71,12 +72,17 @@ export default function ChatPage() {
     const [userText, setUserText] = useState("");
     const [validInput, setValidInput] = useState(false);
     const [messageLoading, setMessageLoading] = useState(false);
+
+    const [exclusionArray, setExclusionArray] = useState([]);
+    const [selectedTimeline, setSelectedTimeLine] = useState(null);
     async function handleUpdateToPremiumClick() {
         alert("Upgrade button clicked");
     }
     useEffect(() => {
         if (typeof window != "undefined") {
             // when we user has not logged in with google
+            const storedUserID = localStorage.getItem("userID");
+            setUserID(storedUserID);
             async function getUserData() {
                 const userID = localStorage.getItem("userID");
                 if (!userID) {
@@ -102,6 +108,7 @@ export default function ChatPage() {
                             setUsername(data.username);
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
+                            setSelectedTimeLine(data.timelines[0].year);
                             // console.log(data)
                         }
                         else {
@@ -118,6 +125,40 @@ export default function ChatPage() {
     function handleToggleClick() {
         alert("Toggle button clicked");
     }
+    // this useEffect fetches intial chats
+    useEffect(()=> {
+        // worker chat fetch code
+        if (!userID){
+            console.log("No userID found");
+            return;
+        }
+        const data = {
+            year: selectedTimeline,
+            userID: userID,
+            isfirstBoot: true,
+            exclusionArray: exclusionArray,
+            text: ""
+        }
+        async function fetchInitialChat() {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+            if (res.ok){
+                const data = await res.json();
+                console.log("Retreived data from chat endpoint: ", data);
+                return;
+            }
+            else{
+                console.log("An error occurred");
+                return;
+            }
+        }
+        fetchInitialChat(); // invoke the function
+    }, [selectedTimeline]);
     async function handleMessageSendClick() {
         console.log("User types message: ", userText);
     }
@@ -167,8 +208,9 @@ export default function ChatPage() {
                         {timelines.length > 0 && timelines.map((s, index) => (
                             <div
                                 key={index}
-                                className={`selves__item ${s.active ? "selves__item--active" : ""}`}
+                                className={`selves__item ${s.year == selectedTimeline ? "selves__item--active" : ""}`}
                                 onClick={() => {
+                                    setSelectedTimeLine(s.year);
                                     setCurrentSelf(currYear == s.year);
                                 }}
                             >
@@ -308,7 +350,7 @@ export default function ChatPage() {
                         width: "100%",
                         backdropFilter: "blur(2px)"
                     }}></div>
-                    <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} />
+                    <TimelineBox showTimeline={setShowTimelineBox} setTimelines={setTimeLines} existingTimelines={timelines}/>
                 </>
             )}
         </>
