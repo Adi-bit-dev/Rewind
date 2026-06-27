@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
 import { handleSignIn } from "../utils/utility";
-import { useSession } from "next-auth/react";
 import { isValidEmail } from "../utils/utility";
 import { useRouter } from "next/navigation";
 import BirthdayBox from "./birthdayBox";
@@ -20,35 +19,10 @@ export function AuthCard({ mode, setMode, showText }) {
     const [password, setPassword] = useState("");
     const [error, showError] = useState(false);
     const [errorText, setErrorText] = useState("");
-    const { data: session } = useSession();
     const router = useRouter();
     const onSubmit = (e) => {
         e.preventDefault();
     };
-    // this useEffect is for session related stuff
-    useEffect(() => {
-        const email = session?.user?.email;
-        const profilePic = session?.user?.image;
-        const username = session?.user?.name
-        const data = {
-            email: email,
-            profilePic: profilePic,
-            username: username
-        }
-        const userID = localStorage.getItem('userID');
-        const birthInfoProvided = localStorage.getItem("birthInfoProvided") == "true";
-        if ((session || userID) && birthInfoProvided == false) {
-            // if user has loggedin but has not provided birth info
-            console.log("User has not provided birth info")
-            setShow(true);
-            setUserData(data);
-        }
-        else {
-            // user had provided birth info
-            console.log("user has provided birth info")
-            setShow(false);
-        }
-    }, [session]);
     useEffect(() => {
         showText(!show);
     }, [show, showText]);
@@ -133,8 +107,48 @@ export function AuthCard({ mode, setMode, showText }) {
             }
         }
     }
+    async function handleGoogleAuth(){
+        const userID = localStorage.getItem("userID");
+        if (userID){
+            // when user ID exists
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userID: userID,
+                    type: "isBirthProvided"
+                })
+            });
+            if (res.ok){
+                const data = await res.json();
+                if (data.info.length == 0){
+                    // show the birthday box to update the birthInfo
+                    setType("manual"); // motive is to update info
+                    setUserID(userID);
+                    setShow(true);
+                }
+                else{
+                    // when user had already provided birth Info
+                    router.push("/pages/chat");
+                    return;
+                }
+            }
+            else{
+                alert("An error occurred. Please try again later");
+                return;
+            }
+        }
+        else{
+            // when user has  never logged in
+            handleSignIn();
+            setType("google");
+            setShow(true);
+        }
+    }
     if (show == true) {
-        return <BirthdayBox userData={userData} userID={userID} type={type} />
+        return <BirthdayBox userID={userID} type={type} />
     }
     return (
         <div className="auth-card">
@@ -245,7 +259,7 @@ export function AuthCard({ mode, setMode, showText }) {
 
             <div className="divider">or</div>
 
-            <button type="button" className="google-btn" onClick={() => handleSignIn()}>
+            <button type="button" className="google-btn" onClick={() => handleGoogleAuth()}>
                 <svg width="18" height="18" viewBox="0 0 48 48">
                     <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z" />
                     <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 13 24 13c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.6 8.3 6.3 14.7z" />

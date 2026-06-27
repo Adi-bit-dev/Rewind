@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import "../componentStyles/birthdayBoxStyles.css";
 
 const days = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -11,18 +12,27 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
-export default function BirthdayBox({ userData, type = "google", userID }) {
+export default function BirthdayBox({type = "google", userID }) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
     const [enabled, setEnabled] = useState(false);
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
 
+    const router = useRouter();
+    const { data: session } = useSession();
+    const [username, setUsername] = useState(null);
+    const [profilePic, setProfilePic] = useState(null);
+    const [email, setEmail] = useState(null);
+    useEffect(()=> {
+        setProfilePic(session?.user?.image);
+        setUsername(session?.user.name);
+        setEmail(session?.user?.email);
+    }, [session]);
     const handleNext = async () => {
         const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
-        if (type=="google"){
-            if (day != "" && month != "" && year != "" && isvalidYear && userData) {
+        if (type == "google") {
+            if (day != "" && month != "" && year != "" && isvalidYear && profilePic && email && username) {
                 // when everything is valid
                 setLoading(true);
                 const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/google-login`, {
@@ -51,15 +61,16 @@ export default function BirthdayBox({ userData, type = "google", userID }) {
                 else {
                     alert("An error occurred please try again later. ");
                     setLoading(false);
-                    return
+                    return;
                 }
             }
             else {
                 // when it is not valid
-                return
+                console.log("Not valid");
+                return;
             }
         }
-        else{
+        else {
             // when we have to simply update the info
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/update-user-info`, {
                 method: "POST",
@@ -76,12 +87,12 @@ export default function BirthdayBox({ userData, type = "google", userID }) {
                     }
                 })
             });
-            if (res.ok){
+            if (res.ok) {
                 console.log("Success");
                 router.push("/pages/chat");
                 return;
             }
-            else{
+            else {
                 alert("An error occurred please try again later");
                 return;
             }

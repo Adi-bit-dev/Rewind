@@ -1,21 +1,21 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import "../componentStyles/profileBoxStyles.css";
 
 const EXPORT_PROMPT =
     "Please provide a comprehensive summary of our conversations, including key topics, personal details about me, my goals, habits, preferences, and any other relevant information you've learned about me.";
 
-export function ProfileBox({showProfile}) {
+export function ProfileBox({ showProfile }) {
     const [username, setUsername] = useState("Adel");
     const [about, setAbout] = useState("Just a guy trying to build a better future.");
     const [birthday, setBirthday] = useState("2006-06-26");
     const [pasted, setPasted] = useState("");
-
+    const inputRef = useRef(null);
     const handleCopy = () => {
         navigator.clipboard?.writeText(EXPORT_PROMPT);
     };
 
-    const handleUpdateClick= () => {
+    const handleUpdateClick = () => {
         console.log({
             username,
             about,
@@ -30,6 +30,17 @@ export function ProfileBox({showProfile}) {
 
     const handleClose = () => {
         showProfile(false);
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const url = URL.createObjectURL(file);
+        console.log(url); // Blob URL
+
+        // If you want the actual File object:
+        console.log(file);
     };
 
     return (
@@ -52,7 +63,20 @@ export function ProfileBox({showProfile}) {
 
                 <div className="pb-top">
                     <div className="pb-avatar-wrap">
-                        <div className="pb-avatar-placeholder" />
+                        <div className="pb-avatar-placeholder" style={{ position: "relative", cursor: "pointer" }}>
+                            <input
+                                type="file"
+                                ref={inputRef}
+                                accept="image/*"
+                                onChange={handleImageChange}
+                                style={{
+                                    inset: 0,
+                                    opacity: 0,
+                                    cursor: "pointer",
+                                    position: "absolute"
+                                }}
+                            />
+                        </div>
                         <button className="pb-avatar-edit" aria-label="Change avatar">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
@@ -156,7 +180,7 @@ export function ProfileBox({showProfile}) {
                         </svg>
                         Your data is private and secure. It will only be used to enhance your experience.
                     </div>
-                    <button className="pb-import-btn" onClick={()=> handleUpdateClick()}>
+                    <button className="pb-import-btn" onClick={() => handleUpdateClick()}>
                         Update Data
                     </button>
                 </div>
