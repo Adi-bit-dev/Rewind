@@ -5,17 +5,22 @@ import "../componentStyles/profileBoxStyles.css";
 const EXPORT_PROMPT =
     "Please provide a comprehensive summary of our conversations, including key topics, personal details about me, my goals, habits, preferences, and any other relevant information you've learned about me.";
 
-export function ProfileBox({ showProfile }) {
-    const [username, setUsername] = useState("Adel");
-    const [about, setAbout] = useState("Just a guy trying to build a better future.");
-    const [birthday, setBirthday] = useState("2006-06-26");
+export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, aboutUser, DOB }) {
+    const monthNumber = new Date(`${DOB.month} 1, 2000`).getMonth() + 1;
+    const formattedDOB = `${DOB.year}-${String(monthNumber).padStart(2, "0")}-${String(DOB.day).padStart(2, "0")}`;
+
+    const [username, setUsername] = useState(Userusername);
+    const [about, setAbout] = useState(aboutUser);
+    const [birthday, setBirthday] = useState(formattedDOB);
+    const [profilePic, setProfilePic] = useState(UserprofilePic);
     const [pasted, setPasted] = useState("");
     const inputRef = useRef(null);
+
     const handleCopy = () => {
         navigator.clipboard?.writeText(EXPORT_PROMPT);
     };
 
-    const handleUpdateClick = () => {
+    const handleUpdateClick = async () => {
         console.log({
             username,
             about,
@@ -26,6 +31,44 @@ export function ProfileBox({ showProfile }) {
         const year = separatedArray[0];
         const month = separatedArray[1];
         const day = separatedArray[2];
+
+        if (userID != null || userID != undefined || userID != ""){
+            const payload = {
+                "username": username,
+                "about": about,
+                "DOB": {
+                    "month": month,
+                    "year": year,
+                    "day": day
+                },
+                "userPast": pasted,
+                "profilePic": profilePic
+            }
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/update-user-info`,{
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    userID: userID,
+                    field: "profile",
+                    payload: payload
+                })
+            });
+            if (res.ok){
+                showProfile(false);
+                console.log("Success");
+            }
+            else{
+                alert("An error occurred. Please try again later");
+                showProfile(false);
+                return;
+            }
+        }
+        else{
+            console.log("userID not found");
+            return;
+        }
     };
 
     const handleClose = () => {
@@ -38,7 +81,7 @@ export function ProfileBox({ showProfile }) {
 
         const url = URL.createObjectURL(file);
         console.log(url); // Blob URL
-
+        setProfilePic(url);
         // If you want the actual File object:
         console.log(file);
     };
@@ -76,6 +119,15 @@ export function ProfileBox({ showProfile }) {
                                     position: "absolute"
                                 }}
                             />
+                            <img
+                                src={profilePic}
+                                alt="P"
+                                style={{
+                                    height: "inherit",
+                                    width: "inherit",
+                                    borderRadius: "inherit"
+                                }}
+                            />
                         </div>
                         <button className="pb-avatar-edit" aria-label="Change avatar">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -104,7 +156,7 @@ export function ProfileBox({ showProfile }) {
                                     value={about}
                                     onChange={(e) => setAbout(e.target.value)}
                                 />
-                                <span className="pb-count">{about.length} / 160</span>
+                                <span className="pb-count">{about?.length || 0} / 160</span>
                             </div>
                         </div>
 

@@ -47,6 +47,8 @@ export default function ChatPage() {
     const [chatLoading, setChatLoading] = useState(false);
     const [isCurrentSelf, setCurrentSelf] = useState(true);
     const [userID, setUserID] = useState(null);
+    const [about, setAbout] = useState(null);
+    const [bday, setBday] = useState(null);
 
     const { data: session } = useSession();
     const router = useRouter();
@@ -86,12 +88,19 @@ export default function ChatPage() {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        // console.log("Retreived data from rewind: ", data);
+                        console.log("Retreived data from rewind: ", data);
                         if (session == null) {
                             setProfilePic(data.profilePic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
                             setUsername(data.username);
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
+                            setAbout(data.about);
+                            const birthDayObj = {
+                                "month": data.DOB.Month,
+                                "year": data.DOB.Year,
+                                "day": data.DOB.Day
+                            }
+                            setBday(birthDayObj);
                             setSelectedTimeLine(data.timelines[0].year);
                             // console.log(data)
                         }
@@ -148,6 +157,9 @@ export default function ChatPage() {
         }
         fetchInitialChat(); // invoke the function
     }, [selectedTimeline]);
+    useEffect(() => {
+
+    }, []);
     async function handleMessageSendClick() {
         if (!userID || userText == "" || messageLoading == true) {
             return;
@@ -177,7 +189,7 @@ export default function ChatPage() {
                 role: "system",
                 text: data.text
             }
-            setMessages(prev => [...prev, ...dataToStore]);
+            setMessages(prev => [...prev, dataToStore]);
             console.log(data);
         }
         else {
@@ -232,7 +244,7 @@ export default function ChatPage() {
                                 key={it.label}
                                 className={`sidebar__nav-item ${it.active ? "sidebar__nav-item--active" : ""}`}
                                 onClick={(e) => {
-                                    if (e.currentTarget.textContent == "Profile"){
+                                    if (e.currentTarget.textContent == "Profile") {
                                         setOpen(false);
                                         setShowProfileBox(true);
                                     }
@@ -251,6 +263,7 @@ export default function ChatPage() {
                                 key={index}
                                 className={`selves__item ${s.year == selectedTimeline ? "selves__item--active" : ""}`}
                                 onClick={() => {
+                                    setOpen(false);
                                     setSelectedTimeLine(s.year);
                                     setCurrentSelf(currYear == s.year);
                                 }}
@@ -406,7 +419,14 @@ export default function ChatPage() {
                         width: "100%",
                         backdropFilter: "blur(2px)"
                     }}></div>
-                    <ProfileBox showProfile={setShowProfileBox}/>
+                    <ProfileBox
+                        showProfile={setShowProfileBox}
+                        Userusername={username}
+                        UserprofilePic={profilePic}
+                        aboutUser={about}
+                        DOB={bday}
+                        userID={userID}
+                    />
                 </>
             )}
         </>

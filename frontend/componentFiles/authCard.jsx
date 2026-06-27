@@ -123,7 +123,8 @@ export function AuthCard({ mode, setMode, showText }) {
             });
             if (res.ok){
                 const data = await res.json();
-                if (data.info.length == 0){
+                console.log(data);
+                if (Object.keys(data.info).length == 0){
                     // show the birthday box to update the birthInfo
                     setType("manual"); // motive is to update info
                     setUserID(userID);

@@ -1,5 +1,4 @@
 import { Geist, Geist_Mono } from "next/font/google";
-import Boot from "../../utils/boot";
 import Providers from "../../utils/providers";
 import "./globals.css";
 
@@ -25,7 +24,6 @@ export default function RootLayout({ children }) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Boot />
         <Providers>
           {children}
         </Providers>
