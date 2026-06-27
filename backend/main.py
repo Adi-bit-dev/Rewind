@@ -16,6 +16,7 @@ from typing import Optional
 from datetime import datetime
 from fastapi.encoders import jsonable_encoder
 import traceback
+from typing import Dict, Any
 
 app = FastAPI()
 
@@ -121,7 +122,7 @@ async def signUp(data: SignUpData):
                     "Day": data.day
                 },
                 # create the charcateristics collection as well
-                create_characteristics_document(userID=user.inserted_id, username=data.username, DOB=DOB)
+                create_characteristics_document(userID=user.inserted_id, DOB=DOB)
                 return JSONResponse(
                     status_code=200,
                     content={"message": "Success", "userID": user.inserted_id}
@@ -213,7 +214,7 @@ async def google_login(data:SignUpData):
                     "plan": "basic"
                 })
                 # create the charcateristics collection as well
-                create_characteristics_document(userID=user.inserted_id, username=data.username)
+                create_characteristics_document(userID=user.inserted_id)
                 return JSONResponse(
                     status_code=200,
                     content={
@@ -391,7 +392,10 @@ def deleteMemory(data: deleteMemoryPayload):
 class updateUserInfo(BaseModel):
     userID: str
     field: str
-    payload: str | dict
+    payload: Dict[str, Any]
+    about: str = ""
+    DOB: Dict[str, Any]
+    userPast: str = ""
 @app.post("/update-user-info")
 def update(data: updateUserInfo):
     if data.userID == None or data.field == None:
@@ -414,8 +418,32 @@ def update(data: updateUserInfo):
                         }
                     }
                 )
-            else:
-                pass
+            elif data.field == "profile":
+                # modify user collection
+                userCollection.update_one(
+                    {"_id": ObjectId(data.userID)},
+                    {
+                        "$set": {
+                            "username": data.payload["username"],
+                            "profilePicture": data.payload["profilePic"],
+                            "about": data.about
+                        }
+                    }
+                )
+                # update user character file
+                userCharacteristics.update_one(
+                    {"targetUser": ObjectId(data.userID)},
+                    {
+                        "$set": {
+                            "DOB": {
+                                "Month": data.DOB["month"],
+                                "Year": data.DOB["year"],
+                                "Day": data.DOB["day"]
+                            },
+                            "userPast": data.userPast
+                        }
+                    }
+                )
             return JSONResponse(
                 status_code=200,
                 content={
@@ -449,13 +477,20 @@ def retreiveData(data: retreiveUserInfo):
             )
         else:
             if data.type == "default":
+                characterFile = userCharacteristics.find_one({"targetUser": ObjectId(data.userID)})
+                bdayObj = None
+                about = user.get("about")
+                if characterFile:
+                    bdayObj = characterFile.get("DOB")
                 return JSONResponse(
                     status_code=200,
                     content={
                         "username": user["username"],
                         "timelines": user["timelines"],
                         "profilePic": user["profilePicture"],
-                        "plan": user["plan"]
+                        "plan": user["plan"],
+                        "DOB": bdayObj,
+                        "about": about
                     }
                 )
             elif data.type == "isBirthProvided":
