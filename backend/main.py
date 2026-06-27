@@ -459,7 +459,22 @@ def retreiveData(data: retreiveUserInfo):
                     }
                 )
             elif data.type == "isBirthProvided":
-                pass
+                characterFile = userCharacteristics.find_one({"targetUser": ObjectId(data.userID)})
+                if characterFile:
+                    birthDay = characterFile.get("DOB")
+                    return JSONResponse(
+                        status_code=200,
+                        content={
+                            "info": birthDay
+                        }
+                    )
+                else:
+                    return JSONResponse(
+                        status_code=404,
+                        content={
+                            "message": "Character File not found"
+                        }
+                    )
             elif data.type == "profile":
                 username = user.get("username")
                 profilePic = user.get("profilePicture")
