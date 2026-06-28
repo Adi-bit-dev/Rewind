@@ -44,6 +44,8 @@ userCollection = database["users"]
 chatCollections = database["chats"]
 userCharacteristics = database["characteristics"]
 
+LIMIT = 150
+
 # the function runs in the background 
 def processText(text, userID, characterData, messageID):
     if userID == None or characterData == None:
@@ -75,6 +77,28 @@ def processText(text, userID, characterData, messageID):
             create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
             # extract and update the charactreistics document for that user
             extract_update_characteristic_file(data=jsonData, userID=userID)
+
+# this function is responsible for differentiating between fee and premium
+def isAllowed(userID):
+    if userID == None:
+        return False
+    else:
+        # when userID is provided
+        user = userCollection.find_one({"_id": ObjectId(userID)})
+        if user == None:
+            return False
+        else:
+            messagesCreated = int(user.get("messageCount"))
+            plan = str(user.get("plan"))
+            # when the plan in premium
+            if plan == "premium":
+                return True
+            else:
+                # when the user is on the basic plan
+                if messagesCreated >= LIMIT:
+                    return False
+                else:
+                    return True
 # payload_structure
 class SignUpData(BaseModel):
     username: str
@@ -247,15 +271,32 @@ class chatPayload(BaseModel):
 async def main(data: chatPayload, bgTask: BackgroundTasks):
     if data.userID != None:
         try:
-            if data.isfirstBoot == True:
+            # we are returning paginated data no message by user is sent
+            if data.isfirstBoot == True and isAllowed(data.userID):
                 # when the it is a first sesssion boot
-                documents = list(chatCollections.find({
-                    "targetUser": ObjectId(data.userID),
-                    "_id": {
-                        "$nin": data.exclusionArray
-                    },
-                    "year": data.year
-                }).sort("createdAt", -1).limit(10))
+                documents = []; # this will hold the final message object
+                userRetreivedMessages = list(chatCollections.find(
+                    {
+                        "targetUser": ObjectId(data.userID),
+                        "role": "user",
+                        "year": data.year
+                    }
+                ))
+                # for each userRetreivedMesssages get their corresponding systemMessage
+                for userMessage in userRetreivedMessages:
+                    retreivedCorrespondingSystemMessage = chatCollections.find_one(
+                        {
+                            "role": "system",
+                            "year": data.year,
+                            "targetUser": ObjectId(data.userID),
+                            "targetMessage": ObjectId(userMessage["_id"])
+                        }
+                    )
+                    dataToStore = {
+                        "user": userMessage,
+                        "system": retreivedCorrespondingSystemMessage
+                    }
+                    documents.append(dataToStore)
                 userCharacter = userCharacteristics.find_one({
                     "targetUser": ObjectId(data.userID)
                 })
@@ -290,58 +331,77 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                         custom_encoder={ObjectId: str}
                     )
                 )
+            # when the user is sending messages
             else:
-                # when the user is still in a chat session
-                chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == ObjectId(data.userID)), None)
-                characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == ObjectId(data.userID)), None)
-                relevantMemories = search_memory(text=data.text, userID=str(ObjectId(data.userID)))
-                # add user text to mongodb
-                newDoc = chatCollections.insert_one({
-                    "role": "user",
-                    "targetUser": ObjectId(data.userID),
-                    "text": data.text,
-                    "year": data.year
-                })
-                if chatDataFromCache == None:
-                    return JSONResponse(
-                        status_code=404,
-                        content={"message": "Cache not found"}
+                if isAllowed(data.userID):
+                    # when the user is still in a chat session
+                    chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == ObjectId(data.userID)), None)
+                    characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == ObjectId(data.userID)), None)
+                    relevantMemories = search_memory(text=data.text, userID=str(ObjectId(data.userID)))
+                    # add user text to mongodb
+                    newDoc = chatCollections.insert_one({
+                        "role": "user",
+                        "targetUser": ObjectId(data.userID),
+                        "text": data.text,
+                        "year": data.year
+                    })
+                    if chatDataFromCache == None:
+                        return JSONResponse(
+                            status_code=404,
+                            content={"message": "Cache not found"}
+                        )
+                    mainAIPrompt = generate_main_prompt(
+                        userMessages=chatDataFromCache["userMessages"],
+                        systemMessages=chatDataFromCache["AIMessages"],
+                        Memories=relevantMemories,
+                        currentText=data.text
                     )
-                mainAIPrompt = generate_main_prompt(
-                    userMessages=chatDataFromCache["userMessages"],
-                    systemMessages=chatDataFromCache["AIMessages"],
-                    Memories=relevantMemories,
-                    currentText=data.text
-                )
-                # run the background task
-                bgTask.add_task(processText, data.text, data.userID, characterDataFromCache, newDoc.inserted_id)
-                # generate the response from the main AI
-                groqClient = Groq(api_key=groq_apiKey)
-                response = groqClient.chat.completions.create(
-                    response_format={"type": "text"},
-                    messages=[
+                    # run the background task
+                    bgTask.add_task(processText, data.text, data.userID, characterDataFromCache, newDoc.inserted_id)
+                    # generate the response from the main AI
+                    groqClient = Groq(api_key=groq_apiKey)
+                    response = groqClient.chat.completions.create(
+                        response_format={"type": "text"},
+                        messages=[
+                            {
+                                "role": "system",
+                                "content": mainAIPrompt
+                            }
+                        ],
+                        model="llama-3.3-70b-versatile"
+                    )
+                    generatedText = response.choices[0].message.content
+                    # add it to mongodb
+                    chatCollections.insert_one({
+                        "targetUser": ObjectId(data.userID),
+                        "role": "system",
+                        "text": generatedText,
+                        "year": data.year,
+                        "targetMessage": ObjectId(newDoc.inserted_id)
+                    })
+                    userCollection.update_one(
+                        {"_id": ObjectId(data.userID)},
                         {
-                            "role": "system",
-                            "content": mainAIPrompt
+                            "$inc": {
+                                "messageCount": 1
+                            }
                         }
-                    ],
-                    model="llama-3.3-70b-versatile"
-                )
-                generatedText = response.choices[0].message.content
-                # add it to mongodb
-                chatCollections.insert_one({
-                    "targetUser": ObjectId(data.userID),
-                    "role": "system",
-                    "text": generatedText,
-                    "year": data.year
-                })
-                return JSONResponse(
-                    status_code=200,
-                    content={
-                        "message": "Success",
-                        "text": generatedText
-                    }
-                )
+                    )
+                    return JSONResponse(
+                        status_code=200,
+                        content={
+                            "message": "Success",
+                            "text": generatedText,
+                            "role": "system"
+                        }
+                    )
+                else:
+                    return JSONResponse(
+                        status_code=403,
+                        content={
+                            "messsage": "Limit exceeded for this month"
+                        }
+                    )
         except Exception as e:
             traceback.print_exc()
             return JSONResponse(
@@ -444,12 +504,15 @@ def update(data: updateUserInfo):
                         }
                     }
                 )
+            elif data.field == "reset-count":
+                pass
             return JSONResponse(
                 status_code=200,
                 content={
                     "message": "Success"
                 }
             )
+            
         else:
             return JSONResponse(
                 status_code=404,
