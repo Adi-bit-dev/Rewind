@@ -8,7 +8,7 @@ export const handleSignIn = async () => {
     localStorage.setItem("ShowBirthDayBox", "true");
 };
 
-export const handleSignOut = async (email) => {
+export const handleSignOut = async () => {
     await signOut();
 };
 

@@ -6,8 +6,8 @@ import "../componentStyles/navbar.css";
 const links = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how" },
-  { label: "Privacy", href: "#privacy" },
-  { label: "About", href: "#about" },
+  { label: "Privacy", href: "/common/privacy.html" },
+  { label: "About", href: "/common/aboutUs.html" },
 ];
 
 export default function Navbar() {
@@ -17,7 +17,9 @@ export default function Navbar() {
     <header className="nav">
       <div className="nav__inner">
         <a href="#" className="nav__brand" aria-label="Rewind home">
-          <span className="nav__logo">H|</span>
+          <span className="nav__logo">
+            <img src="https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782652742/logo_eoconf.jpg" alt="H|" />
+          </span>
           <span className="nav__wordmark">REWIND</span>
         </a>
 

@@ -33,10 +33,15 @@
   letter-spacing: -0.02em;
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1.5px solid var(--ink);
+  width: 45px;
+  height: 45px;
   border-radius: 6px;
+}
+
+.nav__logo > img {
+  height: inherit;
+  width: inherit;
+  object-fit: cover;
 }
 
 .nav__wordmark {
@@ -136,7 +141,7 @@
 }
 
 @media (max-width: 606px) {
-  .nav__cta{
+  .nav__cta {
     background-color: #0a0a0a;
   }
 }

@@ -16,6 +16,7 @@ import {
     ArrowRight,
     Menu,
     X,
+    Power
 } from "lucide-react";
 import "../../../../componentStyles/landingPage.css";
 import "../../../../componentStyles/chatPages.css"
@@ -23,6 +24,8 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { TimelineBox } from "../../../../componentFiles/timeLine";
 import { ProfileBox } from "../../../../componentFiles/profileBox";
+import { handleSignOut } from "../../../../utils/utility";
+import TypingIndicator from "../../../../componentFiles/typingIndicator";
 
 const navItems = [
     { icon: MessageSquare, label: "Chat", active: true },
@@ -61,9 +64,11 @@ export default function ChatPage() {
     const [exclusionArray, setExclusionArray] = useState([]);
     const [selectedTimeline, setSelectedTimeLine] = useState(null);
     const [showProfileBox, setShowProfileBox] = useState(false);
+
     async function handleUpdateToPremiumClick() {
         alert("Upgrade button clicked");
     }
+
     useEffect(() => {
         if (typeof window != "undefined") {
             // when we user has not logged in with google
@@ -88,7 +93,7 @@ export default function ChatPage() {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        console.log("Retreived data from rewind: ", data);
+                        // console.log("Retreived data from rewind: ", data);
                         if (session == null) {
                             setProfilePic(data.profilePic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
                             setUsername(data.username);
@@ -115,9 +120,6 @@ export default function ChatPage() {
             getUserData(); // call the function
         }
     }, [session]);
-    function handleToggleClick() {
-        alert("Toggle button clicked");
-    }
     // this useEffect fetches intial chats
     useEffect(() => {
         // worker chat fetch code
@@ -143,8 +145,15 @@ export default function ChatPage() {
             });
             if (res.ok) {
                 const data = await res.json();
+                const finalMsgArray = [];
                 // console.log("Retreived data: ", data.data);
-                setMessages(data.data);
+                data.data.map((obj) => {
+                    const user = obj.user;
+                    const system = obj.system;
+                    finalMsgArray.push(user);
+                    finalMsgArray.push(system);
+                })
+                setMessages(finalMsgArray);
                 setExclusionArray(data.data.map((obj) => {
 
                 }))
@@ -170,6 +179,7 @@ export default function ChatPage() {
             userID: userID,
             year: currYear
         }
+        setUserText("");
         setMessageLoading(true);
         const dataUser = {
             role: "user",
@@ -206,6 +216,11 @@ export default function ChatPage() {
             setValidInput(false);
         }
     }, [userText]);
+    function handleLogoutClick(){
+        setShowMoreInfo(false);
+        handleSignOut();
+        router.push("/");
+    }
     return (
         <>
             <div className="chatpage">
@@ -298,7 +313,7 @@ export default function ChatPage() {
                         </div>
                     )}
 
-                    <div className="sidebar__user">
+                    <div className="sidebar__user" style={{ position: "relative" }}>
                         <div className="user__avatar">
                             {profilePic ? (
                                 <img src={profilePic} alt="I" />
@@ -306,12 +321,25 @@ export default function ChatPage() {
                                 username?.charAt(0).toUpperCase()
                             )}
                         </div>
-                        <div className="user__info" onClick={() => handleToggleClick()}>
+                        {showMoreInfo && (
+                            <div className="more-info-box" onClick={()=> handleLogoutClick()}>
+                                <div className="msg-count">
+                                    <span>5</span>
+                                    <span>/</span>
+                                    <samp>150</samp>
+                                </div>
+                                <div className="logout">
+                                    <Power height={25} width={25} />
+                                    <span>Logout</span>
+                                </div>
+                            </div>
+                        )}
+                        <div className="user__info" onClick={() => setShowMoreInfo(!showMoreInfo)}>
                             <div className="user__name">{username}</div>
                             <div className="user__plan">{plan.charAt(0).toUpperCase() + plan.slice(1).toLowerCase()} Plan</div>
-                            {/* <div className="toggle-icon">
+                            <div className="toggle-icon">
                                 <ChevronDown height={20} width={20} color="grey" />
-                            </div> */}
+                            </div>
                         </div>
                     </div>
                 </aside>
@@ -371,6 +399,7 @@ export default function ChatPage() {
                                 textAlign: "center"
                             }}>No chats yet. Start The conversation by sending a message</div>
                         )}
+                        {messageLoading && <TypingIndicator />}
                     </div>
 
                     <div className="chatmain__inputwrap">
