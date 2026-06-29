@@ -22,10 +22,10 @@
 }
 
 .chat__avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
-  background: var(--surface);
+  /* background: var(--surface); */
   display: grid;
   place-items: center;
   font-family: var(--font-serif);

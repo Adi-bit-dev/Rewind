@@ -5,7 +5,9 @@ export default function ChatPreview() {
   return (
     <div className="chat" role="img" aria-label="Chat preview with past self">
       <div className="chat__header">
-        <div className="chat__avatar">H|</div>
+        <div className="chat__avatar">
+          <img src="/bg_none_logo.png" alt="|R"/>
+        </div>
         <div className="chat__who">
           <div className="chat__name">Your Past Self</div>
           <div className="chat__status">Online</div>
@@ -30,8 +32,8 @@ export default function ChatPreview() {
 
         <div className="chat__row chat__row--bot">
           <div className="chat__bubble chat__bubble--bot">
-            I remember that feeling.{"\n"}You were worrying about exams,
-            Mangaka, and the future all at once. You handled it back then.
+            I remember that feeling.{"\n"}You were worrying about exams, your goals
+            and the future all at once. You handled it back then.
           </div>
           <span className="chat__time">10:31 AM</span>
         </div>
