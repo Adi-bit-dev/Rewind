@@ -112,7 +112,7 @@ class SignUpData(BaseModel):
 @app.post("/sign-up")
 async def signUp(data: SignUpData):
     # check if necessary data exists
-    if data.username != None and data.email != None and data.password != None:
+    if data.username is not None and data.email is not None and data.password is not None:
         try:
             userExists = userCollection.find_one({"email": data.username})
             if userExists:
@@ -168,7 +168,7 @@ class SignInData(BaseModel):
 # sign in endpoint
 @app.post("/sign-in")
 async def signIn(data:SignInData):
-    if data.username != None or data.password != None:
+    if data.username is not None or data.password is not None:
         try:
             userExists = userCollection.find_one({"username": data.username})
             if userExists:
@@ -204,7 +204,7 @@ async def signIn(data:SignInData):
         )
 @app.post("/google-login")
 async def google_login(data:SignUpData):
-    if data.email != None or data.username != None:
+    if data.email is not None or data.username is not None:
         try:
             user = userCollection.find_one({"email": data.email})
             if user:
@@ -269,7 +269,7 @@ class chatPayload(BaseModel):
 # chat endpoint -> the core of everything
 @app.post("/chat")
 async def main(data: chatPayload, bgTask: BackgroundTasks):
-    if data.userID != None:
+    if data.userID is not None:
         try:
             # we are returning paginated data no message by user is sent
             if data.isfirstBoot == True and isAllowed(str(data.userID)):
