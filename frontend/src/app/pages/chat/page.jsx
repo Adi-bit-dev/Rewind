@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
     SquarePen,
     Plus,
@@ -71,6 +71,13 @@ export default function ChatPage() {
 
     const [showMessage, setShowMessage] = useState(false);
     const [Message, setMessage] = useState(null);
+    const bottomRef = useRef(null);
+    // scroll to the last message
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({
+            behavior: "smooth",
+        });
+    }, [messages]);
     const messageData = {
         "limitExceeded": {
             "text": "Your have exceeded the usage limit (150 messages/ Month) for this month. Please try again on the next month or upgrade to a premium plan",
@@ -409,10 +416,10 @@ export default function ChatPage() {
                     <div className="chatmain__body">
                         {messages.length != 0 && chatLoading == false ? (
                             messages.map((m, i) => (
-                                <div key={i} className={`msg msg--${m.role}`}>
-                                    <div className="msg__bubble">{m.text}</div>
+                                <div key={i} className={`msg msg--${m?.role}`}>
+                                    <div className="msg__bubble">{m?.text}</div>
                                     <span
-                                        className="msg__time" style={m.role == "user" ? { marginRight: "5px" } : { marginLeft: "15px" }}>
+                                        className="msg__time" style={m?.role == "user" ? { marginRight: "5px" } : { marginLeft: "15px" }}>
                                         {currDay}/{currMonth}/{selectedTimeline}
                                     </span>
                                 </div>
@@ -429,6 +436,7 @@ export default function ChatPage() {
                             }}>No chats yet. Start The conversation by sending a message</div>
                         )}
                         {messageLoading && <TypingIndicator />}
+                        <div ref={bottomRef} />
                     </div>
 
                     <div className="chatmain__inputwrap">
