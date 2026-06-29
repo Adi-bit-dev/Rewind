@@ -88,7 +88,7 @@ def isAllowed(userID):
         if user == None:
             return False
         else:
-            messagesCreated = int(user.get("messageCount"))
+            messagesCreated = int(user.get("messageCount") or 0)
             plan = str(user.get("plan"))
             # when the plan in premium
             if plan == "premium":
@@ -272,7 +272,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
     if data.userID != None:
         try:
             # we are returning paginated data no message by user is sent
-            if data.isfirstBoot == True and isAllowed(data.userID):
+            if data.isfirstBoot == True and isAllowed(str(data.userID)):
                 # when the it is a first sesssion boot
                 documents = []; # this will hold the final message object
                 userRetreivedMessages = list(chatCollections.find(
@@ -543,6 +543,7 @@ def retreiveData(data: retreiveUserInfo):
                 characterFile = userCharacteristics.find_one({"targetUser": ObjectId(data.userID)})
                 bdayObj = None
                 about = user.get("about")
+                totalDocuments = int(user.get("messageCount") or 0)
                 if characterFile:
                     bdayObj = characterFile.get("DOB")
                 return JSONResponse(
@@ -553,7 +554,8 @@ def retreiveData(data: retreiveUserInfo):
                         "profilePic": user["profilePicture"],
                         "plan": user["plan"],
                         "DOB": bdayObj,
-                        "about": about
+                        "about": about,
+                        "docCount": totalDocuments
                     }
                 )
             elif data.type == "isBirthProvided":
