@@ -159,6 +159,7 @@ export default function ChatPage() {
         }
         async function fetchInitialChat() {
             setChatLoading(true);
+            setMessage([]);
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
                 method: "POST",
                 headers: {
@@ -189,9 +190,6 @@ export default function ChatPage() {
         }
         fetchInitialChat(); // invoke the function
     }, [selectedTimeline]);
-    useEffect(() => {
-
-    }, []);
     async function handleMessageSendClick() {
         if (!userID || userText == "" || messageLoading == true) {
             return;
@@ -200,7 +198,7 @@ export default function ChatPage() {
             text: userText,
             isfirstBoot: false,
             userID: userID,
-            year: currYear
+            year: selectedTimeline
         }
         setUserText("");
         setMessageLoading(true);
