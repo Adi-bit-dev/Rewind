@@ -9,7 +9,9 @@ export const handleSignIn = async () => {
 };
 
 export const handleSignOut = async () => {
-    await signOut();
+    await signOut({
+        callbackUrl: "/"
+    });
 };
 
 export function isValidEmail(email) {

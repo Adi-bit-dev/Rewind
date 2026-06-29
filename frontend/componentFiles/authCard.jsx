@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { handleSignIn } from "../utils/utility";
 import { isValidEmail } from "../utils/utility";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import BirthdayBox from "./birthdayBox";
 import "../componentStyles/authCardStyles.css";
 
@@ -19,6 +20,7 @@ export function AuthCard({ mode, setMode, showText }) {
     const [error, showError] = useState(false);
     const [errorText, setErrorText] = useState("");
     const router = useRouter();
+
     const onSubmit = (e) => {
         e.preventDefault();
     };
@@ -27,10 +29,10 @@ export function AuthCard({ mode, setMode, showText }) {
     }, [show, showText]);
     async function handleSubmitClick() {
         setLoading(true);
-        if (loading == true){
+        if (loading == true) {
             return
         }
-        else{
+        else {
             if (mode == "signup") {
                 // user wants to signup
                 if (username != "" || email != "" || password != "") {
@@ -92,12 +94,12 @@ export function AuthCard({ mode, setMode, showText }) {
                     return;
                 }
                 else {
-                    if (res.status == 404){
+                    if (res.status == 404) {
                         setErrorText("Username or password incorrect");
                         showError(true);
                         return;
                     }
-                    else{
+                    else {
                         setLoading(false);
                         alert("An error occurred please try again later.");
                         return;
@@ -106,9 +108,9 @@ export function AuthCard({ mode, setMode, showText }) {
             }
         }
     }
-    async function handleGoogleAuth(){
+    async function handleGoogleAuth() {
         const userID = localStorage.getItem("RewinduserID");
-        if (userID){
+        if (userID) {
             // when user ID exists
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {
                 method: "POST",
@@ -120,33 +122,38 @@ export function AuthCard({ mode, setMode, showText }) {
                     type: "isBirthProvided"
                 })
             });
-            if (res.ok){
+            if (res.ok) {
                 const data = await res.json();
                 console.log(data);
-                if (Object.keys(data.info).length == 0){
+                if (Object.keys(data.info).length == 0) {
                     // show the birthday box to update the birthInfo
                     setType("manual"); // motive is to update info
                     setUserID(userID);
                     setShow(true);
                 }
-                else{
+                else {
                     // when user had already provided birth Info
                     router.push("/pages/chat");
                     return;
                 }
             }
-            else{
+            else {
                 alert("An error occurred. Please try again later");
                 return;
             }
         }
-        else{
+        else {
             // when user has  never logged in
-            handleSignIn();
+            handleSignIn(); // this reloads the window
+        }
+    }
+    const { data: session, status } = useSession();
+    useEffect(() => {
+        if (status === "authenticated") {
             setType("google");
             setShow(true);
         }
-    }
+    }, [status]);
     if (show == true) {
         return <BirthdayBox userID={userID} type={type} />
     }

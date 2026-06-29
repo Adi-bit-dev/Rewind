@@ -12,7 +12,7 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
-export default function BirthdayBox({type = "google", userID }) {
+export default function BirthdayBox({type = "google", userID}) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
@@ -41,9 +41,9 @@ export default function BirthdayBox({type = "google", userID }) {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        username: userData.username,
-                        profile_pic: userData.profilePic,
-                        email: userData.email,
+                        username: username,
+                        profile_pic: profilePic,
+                        email: email,
                         day: day,
                         year: year,
                         month: month,

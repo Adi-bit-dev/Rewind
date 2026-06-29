@@ -16,7 +16,9 @@ import {
     ArrowRight,
     Menu,
     X,
-    Power
+    Power,
+    CircleAlert,
+    ServerCrash
 } from "lucide-react";
 import "../../../../componentStyles/landingPage.css";
 import "../../../../componentStyles/chatPages.css"
@@ -26,6 +28,7 @@ import { TimelineBox } from "../../../../componentFiles/timeLine";
 import { ProfileBox } from "../../../../componentFiles/profileBox";
 import { handleSignOut } from "../../../../utils/utility";
 import TypingIndicator from "../../../../componentFiles/typingIndicator";
+import MessageBox from "../../../../componentFiles/messageBox";
 
 const navItems = [
     { icon: MessageSquare, label: "Chat", active: true },
@@ -65,10 +68,29 @@ export default function ChatPage() {
     const [selectedTimeline, setSelectedTimeLine] = useState(null);
     const [showProfileBox, setShowProfileBox] = useState(false);
     const [docCount, setDocCount] = useState(null);
-    async function handleUpdateToPremiumClick() {
-        alert("Upgrade button clicked");
-    }
 
+    const [showMessage, setShowMessage] = useState(false);
+    const [Message, setMessage] = useState(null);
+    const messageData = {
+        "limitExceeded": {
+            "text": "Your have exceeded the usage limit (150 messages/ Month) for this month. Please try again on the next month or upgrade to a premium plan",
+            "icon": <CircleAlert height={35} width={35} />,
+            "label": "Limit Exceeded",
+            "confirmLabel": "Upgrade To Premium",
+            "closeLabel": "Close",
+            "onConfirm": () => router.push("/pages/upgrade"),
+            "onClose": () => setShowMessage(false)
+        },
+        "serverError": {
+            "label": "Serer Error",
+            "icon": <ServerCrash height={35} width={35} />,
+            "text": "An error occurred. Please try again later while we try to fix it",
+            "confirmLabel": "Understood",
+            "closeLabel": "Close",
+            "onConfirm": () => setShowMessage(false),
+            "onClose": () => setShowMessage(false)
+        }
+    }
     useEffect(() => {
         if (typeof window != "undefined") {
             // when we user has not logged in with google
@@ -205,8 +227,16 @@ export default function ChatPage() {
             console.log(data);
         }
         else {
-            alert("An error occurred. Please try again later while we try yo fix t");
-            return;
+            if (res.status == 403) {
+                setMessage(messageData["limitExceeded"]);
+                setShowMessage(true);
+                return;
+            }
+            else {
+                setMessage(messageData["serverError"]);
+                setShowMessage(true);
+                return;
+            }
         }
         setMessageLoading(false);
     }
@@ -218,10 +248,9 @@ export default function ChatPage() {
             setValidInput(false);
         }
     }, [userText]);
-    function handleLogoutClick(){
-        handleSignOut();
+    function handleLogoutClick() {
         setShowMoreInfo(false);
-        router.push("/");
+        handleSignOut(); // this reloads the page
     }
     return (
         <>
@@ -301,7 +330,7 @@ export default function ChatPage() {
                     </div>
 
                     {loading == false && plan == "basic" && (
-                        <div className="sidebar__upgrade" onClick={() => handleUpdateToPremiumClick()}>
+                        <div className="sidebar__upgrade" onClick={() => router.push("/pages/upgrade")}>
                             <div className="upgrade__head">
                                 <Sparkles size={16} />
                                 <div>
@@ -324,7 +353,7 @@ export default function ChatPage() {
                             )}
                         </div>
                         {showMoreInfo && (
-                            <div className="more-info-box" onClick={()=> handleLogoutClick()}>
+                            <div className="more-info-box" onClick={() => handleLogoutClick()}>
                                 <div className="msg-count">
                                     <span>{docCount}</span>
                                     <span>/</span>
@@ -460,6 +489,15 @@ export default function ChatPage() {
                     />
                 </>
             )}
+            {showMessage && <MessageBox
+                title={Message["label"]}
+                description={Message["text"]}
+                confirmLabel={Message["confirmLabel"]}
+                closeLabel={Message["closeLabel"]}
+                onConfirm={Message["onConfirm"]}
+                onClose={Message["onClose"]}
+                icon={Message["icon"]}
+            />}
         </>
     );
 }

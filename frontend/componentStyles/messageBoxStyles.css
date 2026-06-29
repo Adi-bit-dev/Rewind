@@ -1,0 +1,127 @@
+.msgbox__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: msgbox-fade 160ms ease-out;
+}
+
+@keyframes msgbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.msgbox {
+  background: #fff;
+  border-radius: 18px;
+  padding: 40px 36px 32px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: msgbox-pop 200ms ease-out;
+}
+
+@keyframes msgbox-pop {
+  from {
+    transform: translateY(8px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.msgbox__icon {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: #e9ebee;
+  margin: 0 auto 22px;
+  display: block;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.msgbox__title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--ink, #111);
+  margin: 0 0 12px;
+}
+
+.msgbox__desc {
+  color: var(--muted, #555);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 28px;
+}
+
+.msgbox__actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+}
+
+.msgbox__btn {
+  flex: 1;
+  max-width: 180px;
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid #111;
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease;
+}
+
+.msgbox__btn:hover {
+  transform: translateY(-1px);
+}
+.msgbox__btn:active {
+  transform: translateY(0);
+  opacity: 0.9;
+}
+
+.msgbox__btn--secondary {
+  background: #fff;
+  color: #111;
+}
+
+.msgbox__btn--primary {
+  background: #111;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .msgbox {
+    padding: 32px 22px 24px;
+    border-radius: 16px;
+  }
+  .msgbox__title {
+    font-size: 22px;
+  }
+  .msgbox__desc {
+    font-size: 14px;
+  }
+  .msgbox__actions {
+    flex-direction: column-reverse;
+  }
+  .msgbox__btn {
+    max-width: 100%;
+  }
+}
