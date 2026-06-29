@@ -321,7 +321,8 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                 finalData = {
                     "userID": ObjectId(data.userID),
                     "userMessages": userMessages,
-                    "AIMessages": systemMessages
+                    "AIMessages": systemMessages,
+                    "year": data.year
                 }
                 tempCache.append(finalData)
                 return JSONResponse(
@@ -335,7 +336,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
             else:
                 if isAllowed(data.userID):
                     # when the user is still in a chat session
-                    chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == ObjectId(data.userID)), None)
+                    chatDataFromCache = next((dictionary for dictionary in tempCache if dictionary["userID"] == ObjectId(data.userID) and dictionary["year"] == data.year), None)
                     characterDataFromCache = next((dictionary for dictionary in tempUserCharacterCache if dictionary["userID"] == ObjectId(data.userID)), None)
                     relevantMemories = search_memory(text=data.text, userID=str(ObjectId(data.userID)))
                     # add user text to mongodb
