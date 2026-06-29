@@ -52,7 +52,7 @@ export default function BirthdayBox({type = "google", userID }) {
                 if (res.ok) {
                     const data = await res.json();
                     localStorage.setItem("birthInfoProvided", "true");
-                    localStorage.setItem("userID", data.userID);
+                    localStorage.setItem("RewinduserID", data.userID);
                     console.log('Received data from rewind backend: ', data);
                     setLoading(false);
                     router.push("/pages/chat");

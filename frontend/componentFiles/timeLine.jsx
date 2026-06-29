@@ -14,7 +14,7 @@ export function TimelineBox({ showTimeline, setTimelines, existingTimelines }) {
     });
     const handleCreate = async () => {
         const year = new Date().getFullYear() - Number(age);
-        const userID = localStorage.getItem("userID");
+        const userID = localStorage.getItem("RewinduserID");
         if (Number(age) <= 5) {
             setErrorText("Please enter an age above than 5.");
             setShowError(true);

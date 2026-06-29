@@ -508,7 +508,7 @@
   position: absolute;
   width: 100%;
   /* background-color: #f6f6f4; */
-  background-color: #f1f1f1;
+  /* background-color: #f1f1f1; */
   border-radius: 8px;
   margin-bottom: 120px;
   min-height: 50px;
@@ -554,6 +554,6 @@
 }
 
 .more-info-box:hover {
-  background-color: #d2d2d2;
+  background-color: #dddcdc;
   transition: all 0.5s cubic-bezier();
 }

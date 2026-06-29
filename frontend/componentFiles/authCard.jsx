@@ -9,7 +9,6 @@ import "../componentStyles/authCardStyles.css";
 export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
     const [show, setShow] = useState(false);
-    const [userData, setUserData] = useState({});
     const [type, setType] = useState("google");
     const [userID, setUserID] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -50,7 +49,7 @@ export function AuthCard({ mode, setMode, showText }) {
                         });
                         if (res.ok) {
                             const data = await res.json();
-                            localStorage.setItem("userID", data.userID);
+                            localStorage.setItem("RewinduserID", data.userID);
                             setUserID(data.userID);
                             setType("update");
                             show(true);
@@ -86,7 +85,7 @@ export function AuthCard({ mode, setMode, showText }) {
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    localStorage.setItem("userID", data.userID);
+                    localStorage.setItem("RewinduserID", data.userID);
                     localStorage.setItem("birthInfoProvided", "true");
                     setLoading(false);
                     router.push("/pages/chat");
@@ -108,7 +107,7 @@ export function AuthCard({ mode, setMode, showText }) {
         }
     }
     async function handleGoogleAuth(){
-        const userID = localStorage.getItem("userID");
+        const userID = localStorage.getItem("RewinduserID");
         if (userID){
             // when user ID exists
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {

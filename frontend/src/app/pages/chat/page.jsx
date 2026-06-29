@@ -64,7 +64,7 @@ export default function ChatPage() {
     const [exclusionArray, setExclusionArray] = useState([]);
     const [selectedTimeline, setSelectedTimeLine] = useState(null);
     const [showProfileBox, setShowProfileBox] = useState(false);
-
+    const [docCount, setDocCount] = useState(null);
     async function handleUpdateToPremiumClick() {
         alert("Upgrade button clicked");
     }
@@ -72,10 +72,10 @@ export default function ChatPage() {
     useEffect(() => {
         if (typeof window != "undefined") {
             // when we user has not logged in with google
-            const storedUserID = localStorage.getItem("userID");
+            const storedUserID = localStorage.getItem("RewinduserID");
             setUserID(storedUserID);
             async function getUserData() {
-                const userID = localStorage.getItem("userID");
+                const userID = localStorage.getItem("RewinduserID");
                 if (!userID) {
                     router.push("/pages/authPage");
                     return;
@@ -100,6 +100,7 @@ export default function ChatPage() {
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
                             setAbout(data.about);
+                            setDocCount(data.docCount);
                             const birthDayObj = {
                                 "month": data.DOB.Month,
                                 "year": data.DOB.Year,
@@ -200,6 +201,7 @@ export default function ChatPage() {
                 text: data.text
             }
             setMessages(prev => [...prev, dataToStore]);
+            setDocCount(docCount + 1);
             console.log(data);
         }
         else {
@@ -217,8 +219,8 @@ export default function ChatPage() {
         }
     }, [userText]);
     function handleLogoutClick(){
-        setShowMoreInfo(false);
         handleSignOut();
+        setShowMoreInfo(false);
         router.push("/");
     }
     return (
@@ -324,7 +326,7 @@ export default function ChatPage() {
                         {showMoreInfo && (
                             <div className="more-info-box" onClick={()=> handleLogoutClick()}>
                                 <div className="msg-count">
-                                    <span>5</span>
+                                    <span>{docCount}</span>
                                     <span>/</span>
                                     <samp>150</samp>
                                 </div>
