@@ -34,6 +34,7 @@ app.add_middleware(
 )
 
 groq_apiKey = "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"
+groq_secondApiKey = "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"
 tempCache = []
 tempUserCharacterCache = []
 
@@ -57,7 +58,7 @@ def processText(text, userID, characterData, messageID):
             user_message=text
         )
         # get the response from the AI
-        groqClient = Groq(api_key=groq_apiKey)
+        groqClient = Groq(api_key=groq_secondApiKey)
         systemResponse = groqClient.chat.completions.create(
             response_format={"type": "json_object"},
             messages=[
@@ -72,9 +73,11 @@ def processText(text, userID, characterData, messageID):
         if content == None:
             return
         else:
+            # print("AI response: ", content)
             jsonData = json.loads(content)
-            # create new memory
-            create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
+            if "KEY_POINT" in jsonData:
+                # create new memory
+                create_memory(text=jsonData["KEY_POINT"], userID=userID, messageID=messageID)
             # extract and update the charactreistics document for that user
             extract_update_characteristic_file(data=jsonData, userID=userID)
 

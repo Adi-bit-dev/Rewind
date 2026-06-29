@@ -1,4 +1,4 @@
-import json
+from bson import ObjectId
 import pymongo
 # initialise mongodb
 mongoClient = pymongo.MongoClient("mongodb+srv://stevejonsonmyemail_db_user:5U1i30IGnIPnKsLE@notely.mlzjgrf.mongodb.net/?appName=Notely")
@@ -21,7 +21,8 @@ def extract_update_characteristic_file(data, userID):
         if userID == None:
             raise ValueError("UserID not provided")
         else:
-            document = characterCollection.find_one({"targetUser": userID})
+            document = characterCollection.find_one({"targetUser": ObjectId(userID)})
+            print("Retreived document: ", document)
             if document == None:
                 print("Character file does not exist for userID: ", userID)
                 return
@@ -58,7 +59,7 @@ def extract_update_characteristic_file(data, userID):
                                 if object["operation"] == "add" or object["operation"] == "set":
                                     # add the item to the list
                                     characterCollection.update_one(
-                                        {"targetUser": userID},
+                                        {"targetUser": ObjectId(userID)},
                                         {
                                             "$addToSet": {
                                                 object["path"]: object["value"]
@@ -70,13 +71,14 @@ def extract_update_characteristic_file(data, userID):
                             else:
                                 # when the path is a direct field
                                 characterCollection.update_one(
-                                    {"targetUser": userID},
+                                    {"targetUser": ObjectId(userID)},
                                     {
                                         "$set": {
                                             object["path"]: object["value"]
                                         }
                                     }
                                 )
+                                # print("Updation Result: ", result)
                         else:
                             print("Unknown field access detected")
  
