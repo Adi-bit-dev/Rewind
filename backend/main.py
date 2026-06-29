@@ -457,6 +457,7 @@ class updateUserInfo(BaseModel):
     about: str = ""
     DOB: Dict[str, Any]
     userPast: str = ""
+    subscriptionID: str = ""
 @app.post("/update-user-info")
 def update(data: updateUserInfo):
     if data.userID == None or data.field == None:
@@ -507,6 +508,24 @@ def update(data: updateUserInfo):
                 )
             elif data.field == "reset-count":
                 pass
+            elif data.field == "upgrade-plan":
+                # upgrade the user plan
+                if data.subscriptionID == None:
+                    return JSONResponse(
+                        status_code=200,
+                        content={"message": "SubscriptionID not provided"}
+                    )
+                else:
+                    # when subscription ID is provided
+                    userCollection.update_one(
+                        {"_id": ObjectId(data.userID)},
+                        {
+                            "$set": {
+                                "plan": "premium",
+                                "subscriptionID": data.subscriptionID
+                            }
+                        }
+                    )
             return JSONResponse(
                 status_code=200,
                 content={
