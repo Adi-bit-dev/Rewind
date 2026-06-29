@@ -407,9 +407,9 @@ export default function ChatPage() {
                             <button aria-label="History" onClick={() => setOpen(true)}>
                                 <History size={18} />
                             </button>
-                            <button aria-label="More">
+                            {/* <button aria-label="More">
                                 <MoreVertical size={18} />
-                            </button>
+                            </button> */}
                         </div>
                     </header>
 
