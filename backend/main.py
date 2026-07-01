@@ -147,7 +147,7 @@ async def signUp(data: SignUpData):
                     "Month": data.month,
                     "Year": data.year,
                     "Day": data.day
-                },
+                }
                 # create the charcateristics collection as well
                 create_characteristics_document(userID=user.inserted_id, DOB=DOB)
                 return JSONResponse(
