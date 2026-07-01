@@ -1,5 +1,6 @@
 "use client"
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import {
     SquarePen,
     Plus,
@@ -124,7 +125,7 @@ export default function ChatPage() {
                         const data = await res.json();
                         // console.log("Retreived data from rewind: ", data);
                         if (session == null) {
-                            setProfilePic(data.profilePic || "https://res.cloudinary.com/dwqx5f9j6/image/upload/v1782295761/profilePic_isyvty.jpg");
+                            setProfilePic(data.profilePic || null);
                             setUsername(data.username);
                             setPlan(data.plan);
                             setTimeLines(data.timelines);
@@ -359,7 +360,7 @@ export default function ChatPage() {
 
                         <div className="sidebar__user" style={{ position: "relative" }}>
                             <div className="user__avatar">
-                                {profilePic ? (
+                                {profilePic != null ? (
                                     <img src={profilePic} alt="I" />
                                 ) : (
                                     username?.charAt(0).toUpperCase()
@@ -403,7 +404,11 @@ export default function ChatPage() {
                                 <Menu size={18} />
                             </button>
                             <div className="chatmain__avatar">
-                                <img src={profilePic} alt="P" />
+                                {profilePic != null ? (
+                                    <img src={profilePic} alt="P" />
+                                ) : (
+                                    username?.charAt(0).toUpperCase()
+                                )}
                             </div>
                             <div className="chatmain__who">
                                 <div className="chatmain__name">

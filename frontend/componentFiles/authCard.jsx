@@ -151,7 +151,6 @@ export function AuthCard({ mode, setMode, showText }) {
     useEffect(() => {
         if (status === "authenticated") {
             setType("google");
-            setShow(true);
         }
     }, [status]);
     if (show == true) {
