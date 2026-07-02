@@ -335,8 +335,14 @@
           with yourself tomorrow.
         </p>
 
-        <button>Start Your Journey</button>
+        <button onclick="handleStartClick()">Start Your Journey</button>
       </div>
     </section>
+    <script>
+      function handleStartClick() {
+        window.location.href = "/pages/authPage";
+        return;
+      }
+    </script>
   </body>
 </html>

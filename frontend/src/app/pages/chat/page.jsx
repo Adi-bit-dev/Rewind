@@ -19,7 +19,8 @@ import {
     X,
     Power,
     CircleAlert,
-    ServerCrash
+    ServerCrash,
+    Infinity
 } from "lucide-react";
 import "../../../../componentStyles/landingPage.css";
 import "../../../../componentStyles/chatPages.css"
@@ -371,7 +372,7 @@ export default function ChatPage() {
                                     <div className="msg-count">
                                         <span>{docCount}</span>
                                         <span>/</span>
-                                        <samp>150</samp>
+                                        <samp>{plan == "basic" ? 150 : <Infinity height={20} width={20} />}</samp>
                                     </div>
                                     <div className="logout">
                                         <Power height={25} width={25} />
