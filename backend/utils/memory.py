@@ -1,6 +1,10 @@
 import chromadb
 from datetime import datetime
-chromaClient = chromadb.PersistentClient(path="E:/web projects/Rewind")
+from dotenv import load_dotenv
+
+load_dotenv()
+
+chromaClient = chromadb.CloudClient()
 chromaCollection = chromaClient.get_or_create_collection(name="memories")
 
 currYear = datetime.now().year
