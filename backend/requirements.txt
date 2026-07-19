@@ -5,3 +5,4 @@ pydantic
 pymongo
 python-dotenv
 chromadb
+dotenv
