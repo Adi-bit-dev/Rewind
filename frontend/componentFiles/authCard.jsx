@@ -19,6 +19,7 @@ export function AuthCard({ mode, setMode, showText }) {
     const [password, setPassword] = useState("");
     const [error, showError] = useState(false);
     const [errorText, setErrorText] = useState("");
+    const [userData, setUserData] = useState(null);
     const router = useRouter();
 
     const onSubmit = (e) => {
@@ -38,29 +39,14 @@ export function AuthCard({ mode, setMode, showText }) {
                 if (username != "" || email != "" || password != "") {
                     // check if valid email
                     if (isValidEmail(email)) {
-                        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                username: username,
-                                email: email,
-                                password: password
-                            })
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            localStorage.setItem("RewinduserID", data.userID);
-                            setUserID(data.userID);
-                            setType("update");
-                            show(true);
-                            return;
-                        }
-                        else {
-                            alert("An error occurred please try again later");
-                            return;
-                        }
+                        setShow(true);
+                        setType("manual");
+                        const data = {
+                            username: username,
+                            password: password,
+                            email: email
+                        };
+                        setUserData(data);
                     }
                     else {
                         setErrorText("Please enter a valid email")
@@ -147,14 +133,14 @@ export function AuthCard({ mode, setMode, showText }) {
             handleSignIn(); // this reloads the window
         }
     }
-    const { data: session, status } = useSession();
+    const { status } = useSession();
     useEffect(() => {
         if (status === "authenticated") {
             setType("google");
         }
     }, [status]);
     if (show == true) {
-        return <BirthdayBox userID={userID} type={type} />
+        return <BirthdayBox type={type} userData={userData} />
     }
     return (
         <div className="auth-card">

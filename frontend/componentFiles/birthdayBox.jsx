@@ -12,7 +12,7 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
-export default function BirthdayBox({type = "google", userID}) {
+export default function BirthdayBox({type = "google", userData}) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
@@ -53,7 +53,7 @@ export default function BirthdayBox({type = "google", userID}) {
                     const data = await res.json();
                     localStorage.setItem("birthInfoProvided", "true");
                     localStorage.setItem("RewinduserID", data.userID);
-                    console.log('Received data from rewind backend: ', data);
+                    // console.log('Received data from rewind backend: ', data);
                     setLoading(false);
                     router.push("/pages/chat");
                     return
@@ -72,24 +72,25 @@ export default function BirthdayBox({type = "google", userID}) {
         }
         else {
             // when we have to simply update the info
-            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/update-user-info`, {
+            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    userID: userID,
-                    field: "DOB",
-                    payload: {
-                        "Month": month,
-                        "Year": year,
-                        "Day": day
-                    }
+                    username: userData.username,
+                    password: userData.password,
+                    email: userData.email,
+                    day: day,
+                    year: year,
+                    month: month
                 })
             });
             if (res.ok) {
+                const data = await res.json();
                 console.log("Success");
                 router.push("/pages/chat");
+                localStorage.setItem("RewinduserID", data.userID);
                 return;
             }
             else {
