@@ -105,7 +105,7 @@ def isAllowed(userID):
 # payload_structure
 class SignUpData(BaseModel):
     username: str
-    profile_pic: str | None
+    profile_pic: Optional[str] = None
     email: str
     password: Optional[str] = None
     day: str
@@ -152,9 +152,11 @@ async def signUp(data: SignUpData):
                 create_characteristics_document(userID=user.inserted_id, DOB=DOB)
                 return JSONResponse(
                     status_code=200,
-                    content={"message": "Success", "userID": user.inserted_id}
+                    content={"message": "Success", "userID": str(user.inserted_id)}
                 )
-        except:
+        except Exception as e:
+            traceback.print_exc()
+            print(e)
             return JSONResponse(
                 status_code=500,
                 content={"message": "Internal server error"}
