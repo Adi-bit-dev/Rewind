@@ -3,4 +3,10 @@
     <url>
         <loc>https://rewindfrontend.vercel.app/</loc>
     </url>
+    <url>
+        <loc>https://rewindfrontend.vercel.app/common/privacy.html</loc>
+    </url>
+    <url>
+        <loc>https://rewindfrontend.vercel.app/common/aboutUs.html</loc>
+    </url>
 </urlset>
