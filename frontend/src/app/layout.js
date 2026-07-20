@@ -24,6 +24,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <meta name="google-site-verification" content="0k38UsS6rPiLZpaX6ygow9SFZSQKcgU7St4DyW6ZXeE" />
       <body className="min-h-full flex flex-col">
         {/* Microsfot clarity tracking script */}
         <Script id="microsoft-clarity" strategy="afterInteractive">
