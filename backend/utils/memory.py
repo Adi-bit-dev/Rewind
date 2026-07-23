@@ -1,12 +1,18 @@
 import chromadb
 from datetime import datetime
+from chromadb.utils import embedding_functions
 
 chromaClient = chromadb.CloudClient(
     api_key="ck-588Ke6Q4JpTkFg6vj1ito1ykDUoC1K5KEy1nujiViSLb",
     tenant="2d58c6aa-c0ae-4226-8741-b6de535b445b",
     database="Rewind"
 )
-chromaCollection = chromaClient.get_or_create_collection(name="memories")
+open_ai_emb = embedding_functions.OpenAIEmbeddingFunction(
+    api_key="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",
+    model_name="text-embedding-3-small"
+)
+
+chromaCollection = chromaClient.get_or_create_collection(name="memories", embedding_function=open_ai_emb)
 
 currYear = datetime.now().year
 # responsible for adding to vector database
