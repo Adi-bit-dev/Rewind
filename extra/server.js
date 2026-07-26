@@ -1,4 +1,5 @@
 const express = require("express");
+const cors = require("cors");
 const { CloudClient } = require("chromadb");
 
 const PORT = 5000;
@@ -11,6 +12,14 @@ const client = new CloudClient({
 
 const app = express();
 app.use(express.json());
+app.use(cors({
+    origin: [
+        "https://rewind-backend-xi.vercel.app/",
+        "http://localhost:5000",
+        "https://rewind-backend-xi.vercel.app"
+    ],
+    methods: ["GET","POST"]
+}))
 
 app.get("/", (req, res) => {
     return res.status(200).json({ message: "Server fully operational" })
