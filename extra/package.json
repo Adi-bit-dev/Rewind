@@ -1,0 +1,20 @@
+{
+  "name": "extra",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@chroma-core/default-embed": "^0.1.9",
+    "chroma": "^0.0.1",
+    "chromadb": "^3.5.0",
+    "express": "^5.2.1",
+    "mongoose": "^9.8.0"
+  }
+}
