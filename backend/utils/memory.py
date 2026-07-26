@@ -1,7 +1,7 @@
 from datetime import datetime
 import requests
 
-backend_url = "http://localhost:5000"
+backend_url = "https://rewind-4p70.onrender.com"
 
 currYear = datetime.now().year
 # responsible for adding to vector database
