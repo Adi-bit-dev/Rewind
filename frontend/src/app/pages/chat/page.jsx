@@ -261,7 +261,10 @@ export default function ChatPage() {
     }
     if (loading == true || chatLoading == true) {
         return (
-            <div className="button-loader-wrapper">
+            <div
+                className="button-loader-wrapper"
+                style={{ backgroundColor: "none" }}
+            >
                 <div className="button-loader"></div>
             </div>
         )
