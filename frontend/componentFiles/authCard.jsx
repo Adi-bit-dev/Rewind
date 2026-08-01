@@ -136,6 +136,15 @@ export function AuthCard({ mode, setMode, showText }) {
     const { status } = useSession();
     useEffect(() => {
         if (status === "authenticated") {
+            if (typeof window !== "undefined") {
+                const userID = localStorage.getItem("RewinduserID");
+                if (userID) {
+                    return;
+                }
+                else {
+                    setShow(true);
+                }
+            }
             setType("google");
         }
     }, [status]);

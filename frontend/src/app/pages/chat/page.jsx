@@ -263,7 +263,7 @@ export default function ChatPage() {
         return (
             <div
                 className="button-loader-wrapper"
-                style={{ backgroundColor: "none" }}
+                style={{ backgroundColor: "transparent" }}
             >
                 <div className="button-loader"></div>
             </div>
