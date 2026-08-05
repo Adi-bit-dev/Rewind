@@ -284,9 +284,12 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                     {
                         "targetUser": ObjectId(data.userID),
                         "role": "user",
-                        "year": data.year
+                        "year": data.year,
+                        "_id": {
+                            "$nin": data.exclusionArray
+                        }
                     }
-                ))
+                ).sort("createdAt", -1).limit(5))
                 # for each userRetreivedMesssages get their corresponding systemMessage
                 for userMessage in userRetreivedMessages:
                     retreivedCorrespondingSystemMessage = chatCollections.find_one(
@@ -302,6 +305,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                         "system": retreivedCorrespondingSystemMessage
                     }
                     documents.append(dataToStore)
+                # get the user character file and store it in the tempUserCharacterCache
                 userCharacter = userCharacteristics.find_one({
                     "targetUser": ObjectId(data.userID)
                 })
