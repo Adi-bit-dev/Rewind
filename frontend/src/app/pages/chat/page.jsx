@@ -187,8 +187,14 @@ export default function ChatPage() {
                     finalMsgArray.push(system);
                 })
                 setMessages(finalMsgArray);
+                console.log(data.data);
                 setExclusionArray(data.data.map((obj) => {
-
+                    if (obj.user.role == "user") {
+                        return obj.user._id;
+                    }
+                    else {
+                        return null;
+                    }
                 }))
                 // console.log("Retreived data from chat endpoint: ", data);
             }
@@ -198,7 +204,7 @@ export default function ChatPage() {
             setChatLoading(false);
         }
         fetchInitialChat(); // invoke the function
-    }, [selectedTimeline]);
+    }, [selectedTimeline, userID]);
     async function handleMessageSendClick() {
         if (!userID || userText == "" || messageLoading == true) {
             return;
@@ -259,6 +265,65 @@ export default function ChatPage() {
         setShowMoreInfo(false);
         handleSignOut(); // this reloads the page
     }
+    // this useEffect will fetch more chats as user scrolls up
+    const [extraChatsLoading, setExtraChatsLoading] = useState(false);
+    const chatBodyRef = useRef(null);
+    useEffect(() => {
+        async function fetchMoreChats() {
+            if (extraChatsLoading == true) {
+                return;
+            }
+            else {
+                setExtraChatsLoading(true);
+                const data = {
+                    year: selectedTimeline,
+                    userID: userID,
+                    isfirstBoot: true,
+                    exclusionArray: exclusionArray
+                };
+                console.log("Fetching more chats with data: ", data);
+                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const finalMsgArray = [];
+                    data.data.map((obj) => {
+                        const user = obj.user;
+                        const system = obj.system;
+                        finalMsgArray.push(user);
+                        finalMsgArray.push(system);
+                    })
+                    setMessages((prev) => [...finalMsgArray, ...prev]);
+                    setExclusionArray((prev) => [...data.data.map((obj) => {
+                        if (obj.user.role == "user") {
+                            return obj.user._id;
+                        }
+                        else {
+                            return null;
+                        }
+                    }), ...prev]);
+                }
+                setExtraChatsLoading(false);
+            }
+        };
+        const element = chatBodyRef.current;
+        const handleScroll = () => {
+            // console.log(element.scrollTop);
+            if (element.scrollTop === 0 && messages.length > 0 && extraChatsLoading == false) {
+                console.log("Reached top");
+                fetchMoreChats();
+            }
+        };
+        element?.addEventListener("scroll", handleScroll);
+        return () => {
+            element?.removeEventListener("scroll", handleScroll);
+        };
+    }, [messages]);
     if (loading == true || chatLoading == true) {
         return (
             <div
@@ -430,7 +495,7 @@ export default function ChatPage() {
                             </div>
                         </header>
 
-                        <div className="chatmain__body">
+                        <div className="chatmain__body" ref={chatBodyRef}>
                             {messages.length != 0 && chatLoading == false ? (
                                 messages.map((m, i) => (
                                     <div key={i} className={`msg msg--${m?.role}`}>
