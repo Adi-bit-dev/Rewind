@@ -286,7 +286,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                         "role": "user",
                         "year": data.year,
                         "_id": {
-                            "$nin": data.exclusionArray
+                            "$nin": [ObjectId(i) for i in data.exclusionArray]
                         }
                     }
                 ).sort("createdAt", -1).limit(5))
