@@ -74,11 +74,19 @@ export default function ChatPage() {
     const [showMessage, setShowMessage] = useState(false);
     const [Message, setMessage] = useState(null);
     const bottomRef = useRef(null);
+    const shouldScrollToBottom = useRef(false);
+    const [firstLoad, setFirstLoad] = useState(true);
     // scroll to the last message
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({
-            behavior: "smooth",
-        });
+        if (shouldScrollToBottom.current == true || firstLoad == true) {
+            // references the chat component/section body
+            bottomRef.current?.scrollIntoView({
+                behavior: "smooth",
+            });
+            setFirstLoad(false);
+            shouldScrollToBottom.current = false;
+        }
+        else { return; }
     }, [messages]);
     const messageData = {
         "limitExceeded": {
@@ -221,7 +229,8 @@ export default function ChatPage() {
             role: "user",
             text: userText
         }
-        setMessages(prev => [...prev, dataUser])
+        setMessages(prev => [...prev, dataUser]);
+        shouldScrollToBottom.current = true;
         const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
             method: "POST",
             headers: {
@@ -291,6 +300,8 @@ export default function ChatPage() {
                 });
                 if (res.ok) {
                     const data = await res.json();
+                    shouldScrollToBottom.current = false;
+                    console.log("Received older chats data: ", data);
                     const finalMsgArray = [];
                     data.data.map((obj) => {
                         const user = obj.user;
@@ -481,7 +492,7 @@ export default function ChatPage() {
                             </div>
                             <div className="chatmain__who">
                                 <div className="chatmain__name">
-                                    {isCurrentSelf == true ? "Your Current Self" : "Your Past Self"}
+                                    {isCurrentSelf == true ? "Your Current Self" : `Your ${currYear - selectedTimeline} y/o self`}
                                 </div>
                                 <div className="chatmain__status">Online</div>
                             </div>
