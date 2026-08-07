@@ -290,7 +290,7 @@ export default function ChatPage() {
                     isfirstBoot: true,
                     exclusionArray: exclusionArray
                 };
-                console.log("Fetching more chats with data: ", data);
+                // console.log("Fetching more chats with data: ", data);
                 const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
                     method: "POST",
                     headers: {
@@ -309,15 +309,15 @@ export default function ChatPage() {
                         finalMsgArray.push(user);
                         finalMsgArray.push(system);
                     })
-                    setMessages((prev) => [...finalMsgArray, ...prev]);
-                    setExclusionArray((prev) => [...data.data.map((obj) => {
+                    setMessages((prev) => [...prev,...finalMsgArray]);
+                    setExclusionArray((prev) => [...prev, ...data.data.map((obj) => {
                         if (obj.user.role == "user") {
                             return obj.user._id;
                         }
                         else {
                             return null;
                         }
-                    }), ...prev]);
+                    })]);
                 }
                 setExtraChatsLoading(false);
             }
@@ -325,8 +325,9 @@ export default function ChatPage() {
         const element = chatBodyRef.current;
         const handleScroll = () => {
             // console.log(element.scrollTop);
-            if (element.scrollTop === 0 && messages.length > 0 && extraChatsLoading == false) {
-                console.log("Reached top");
+            const isAtBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 5;
+            if (isAtBottom && messages.length > 0 && extraChatsLoading == false) {
+                console.log("Reached bottom, fetching more chats");
                 fetchMoreChats();
             }
         };
@@ -406,6 +407,7 @@ export default function ChatPage() {
                                         setOpen(false);
                                         setSelectedTimeLine(s.year);
                                         setCurrentSelf(currYear == s.year);
+                                        setExclusionArray([]);
                                     }}
                                 >
                                     <span className="selves__dot" />
