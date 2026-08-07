@@ -280,6 +280,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
             if data.isfirstBoot == True and isAllowed(str(data.userID)):
                 # when the it is a first sesssion boot
                 documents = []; # this will hold the final message object
+                # print("Exclusion array: ", data.exclusionArray)
                 userRetreivedMessages = list(chatCollections.find(
                     {
                         "targetUser": ObjectId(data.userID),
@@ -289,7 +290,8 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                             "$nin": [ObjectId(i) for i in data.exclusionArray]
                         }
                     }
-                ).sort("createdAt", -1).limit(5))
+                ).sort("_id", 1).limit(5))
+                # print("User retreived messages: ", userRetreivedMessages)
                 # for each userRetreivedMesssages get their corresponding systemMessage
                 for userMessage in userRetreivedMessages:
                     retreivedCorrespondingSystemMessage = chatCollections.find_one(
@@ -320,12 +322,12 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
                     "targetUser": ObjectId(data.userID),
                     "role": "user",
                     "year": data.year
-                }).sort("createdAt", -1).limit(5))
+                }).sort("_id", 1).limit(5))
                 systemMessages = list(chatCollections.find({
                     "targetUser": ObjectId(data.userID),
                     "role": "system",
                     "year": data.year
-                }).sort("createdAt", -1).limit(5))
+                }).sort("_id", 1).limit(5))
                 # storage structure
                 finalData = {
                     "userID": ObjectId(data.userID),
