@@ -25,8 +25,10 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
+        "http://localhost:3000/",
         "https://rewindfrontend.vercel.app/",
-        "https://rewindfrontend.vercel.app"
+        "https://rewindfrontend.vercel.app",
+        "http://localhost:3000/pages/authPage"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -465,8 +467,6 @@ class updateUserInfo(BaseModel):
     userID: str
     field: str
     payload: Dict[str, Any]
-    about: str = ""
-    DOB: Dict[str, Any]
     userPast: str = ""
     subscriptionID: str = ""
 @app.post("/update-user-info")
@@ -487,7 +487,7 @@ def update(data: updateUserInfo):
                     {"targetUser": ObjectId(data.userID)},
                     {
                         "$set": {
-                            "DOB": data.payload
+                            "DOB": data.payload["DOB"]
                         }
                     }
                 )
@@ -499,7 +499,7 @@ def update(data: updateUserInfo):
                         "$set": {
                             "username": data.payload["username"],
                             "profilePicture": data.payload["profilePic"],
-                            "about": data.about
+                            "about": data.payload["about"]
                         }
                     }
                 )
@@ -509,11 +509,11 @@ def update(data: updateUserInfo):
                     {
                         "$set": {
                             "DOB": {
-                                "Month": data.DOB["month"],
-                                "Year": data.DOB["year"],
-                                "Day": data.DOB["day"]
+                                "Month": data.payload["DOB"]["month"],
+                                "Year": data.payload["DOB"]["year"],
+                                "Day": data.payload["DOB"]["day"]
                             },
-                            "userPast": data.userPast
+                            "userPast": data.payload["userPast"]
                         }
                     }
                 )
@@ -552,18 +552,26 @@ def update(data: updateUserInfo):
                 }
             )
 class retreiveUserInfo(BaseModel):
-    userID: str
+    userID: str = ""
     type: str
+    email: str = ""
 @app.post("/retreive-user-data")
 def retreiveData(data: retreiveUserInfo):
-    if data.userID == None:
+    if data.userID == None and data.email == None:
         return JSONResponse(
             status_code=400,
             content={"message": "Data not provided"}
         )
     else:
         # proceed to check if user exists
-        user = userCollection.find_one({"_id": ObjectId(data.userID)})
+        user = None
+        if data.userID == "" or data.userID == None:
+            # email was provided
+            user = userCollection.find_one({"email": data.email})
+        else:
+            # userID was provided
+            user = userCollection.find_one({"_id": ObjectId(data.userID)})
+        # main code
         if user == None:
             return JSONResponse(
                 status_code=404,
@@ -590,22 +598,35 @@ def retreiveData(data: retreiveUserInfo):
                     }
                 )
             elif data.type == "isBirthProvided":
-                characterFile = userCharacteristics.find_one({"targetUser": ObjectId(data.userID)})
-                if characterFile:
-                    birthDay = characterFile.get("DOB")
-                    return JSONResponse(
-                        status_code=200,
-                        content={
-                            "info": birthDay
-                        }
-                    )
-                else:
+                userDetected = userCollection.find_one({"email": data.email})
+                # print("User detected: ", userDetected)
+                if userDetected == None:
                     return JSONResponse(
                         status_code=404,
                         content={
-                            "message": "Character File not found"
+                            "message": "User not found"
                         }
                     )
+                else:
+                    # print("Checking if birth is provided for user: ", userDetected["_id"])
+                    characterFile = userCharacteristics.find_one({"targetUser": ObjectId(user["_id"])})
+                    # print("Character File: ", characterFile)
+                    if characterFile:
+                        birthDay = characterFile.get("DOB")
+                        return JSONResponse(
+                            status_code=200,
+                            content={
+                                "info": birthDay,
+                                "userID": str(userDetected["_id"])
+                            }
+                        )
+                    else:
+                        return JSONResponse(
+                            status_code=404,
+                            content={
+                                "message": "Character File not found"
+                            }
+                        )
             elif data.type == "profile":
                 username = user.get("username")
                 profilePic = user.get("profilePicture")
