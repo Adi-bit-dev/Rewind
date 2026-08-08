@@ -206,6 +206,15 @@
         transform: translateY(-2px);
       }
 
+      .common-highlight {
+        background-color: #ffffff;
+        padding: 15px;
+        font-weight: bold;
+        border-bottom: 1px solid #777777;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+      }
+
       @media (max-width: 950px) {
         .stats,
         .feature-grid,
@@ -220,6 +229,42 @@
         .mission h2,
         .cta h2 {
           font-size: 2.2rem;
+        }
+      }
+
+      @media (max-width: 608px) {
+        .about {
+          padding: 30px 10px;
+        }
+        .hero {
+          margin-bottom: 50px;
+        }
+        .hero h1 {
+          font-size: 2.7rem;
+        }
+        .mission {
+          padding: 10px;
+          margin-bottom: 40px;
+        }
+        .mission h2 {
+          font-size: 2rem;
+        }
+        .features {
+          padding: 10px;
+          margin-bottom: 30px;
+        }
+        .cta {
+          padding: 45px 20px;
+          border-radius: 20px;
+        }
+        .cta h2 {
+          font-size: 2rem;
+          font-family: sans-serif;
+        }
+        .quote {
+          font-size: 1.2rem;
+          transform: scale(1.35);
+          font-family: cursive;
         }
       }
     </style>
@@ -265,7 +310,7 @@
 
       <div class="mission">
         <div class="mission-text">
-          <span class="section-title">OUR MISSION</span>
+          <span class="section-title common-highlight">OUR MISSION</span>
 
           <h2>Technology should help you understand yourself.</h2>
 
@@ -292,7 +337,7 @@
       </div>
 
       <div class="features">
-        <span class="section-title">WHAT YOU CAN DO</span>
+        <span class="section-title common-highlight">WHAT YOU CAN DO</span>
 
         <div class="feature-grid">
           <div class="feature">

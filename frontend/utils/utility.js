@@ -8,6 +8,11 @@ export const handleSignIn = async () => {
     localStorage.setItem("ShowBirthDayBox", "true");
 };
 
+export const setUserIDInLocalStorage = (userID) => {
+    console.log("Setting userID in localStorage: ", userID);
+    localStorage.setItem("RewinduserID", userID);
+};
+
 export const handleSignOut = async () => {
     await signOut({
         callbackUrl: "/"

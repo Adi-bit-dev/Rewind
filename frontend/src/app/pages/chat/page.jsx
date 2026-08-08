@@ -67,7 +67,7 @@ export default function ChatPage() {
     const [messageLoading, setMessageLoading] = useState(false);
 
     const [exclusionArray, setExclusionArray] = useState([]);
-    const [selectedTimeline, setSelectedTimeLine] = useState(null);
+    const [selectedTimeline, setSelectedTimeLine] = useState(currYear);
     const [showProfileBox, setShowProfileBox] = useState(false);
     const [docCount, setDocCount] = useState(null);
 
@@ -132,26 +132,23 @@ export default function ChatPage() {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        // console.log("Retreived data from rewind: ", data);
-                        if (session == null) {
-                            setProfilePic(data.profilePic || null);
-                            setUsername(data.username);
-                            setPlan(data.plan);
-                            setTimeLines(data.timelines);
-                            setAbout(data.about);
-                            setDocCount(data.docCount);
+                        console.log("Retreived data from rewind: ", data);
+                        setProfilePic(data.profilePic || null);
+                        setUsername(data.username || "");
+                        setPlan(data.plan);
+                        setTimeLines(data.timelines);
+                        setAbout(data.about);
+                        setDocCount(data.docCount);
+                        if (data.DOB) {
                             const birthDayObj = {
-                                "month": data.DOB.Month,
-                                "year": data.DOB.Year,
-                                "day": data.DOB.Day
-                            }
+                                month: data.DOB.Month,
+                                year: data.DOB.Year,
+                                day: data.DOB.Day
+                            };
                             setBday(birthDayObj);
-                            setSelectedTimeLine(data.timelines[0].year);
-                            // console.log(data)
                         }
-                        else {
-                            setPlan(data.plan);
-                            setTimeLines(data.timelines);
+                        if (data.timelines?.length > 0) {
+                            setSelectedTimeLine(data.timelines[0].year);
                         }
                     }
                     setLoading(false);
@@ -168,7 +165,7 @@ export default function ChatPage() {
             return;
         }
         const data = {
-            year: selectedTimeline,
+            year: currYear,
             userID: userID,
             isfirstBoot: true,
             exclusionArray: exclusionArray,
@@ -195,7 +192,7 @@ export default function ChatPage() {
                     finalMsgArray.push(system);
                 })
                 setMessages(finalMsgArray);
-                console.log(data.data);
+                // console.log(data.data);
                 setExclusionArray(data.data.map((obj) => {
                     if (obj.user.role == "user") {
                         return obj.user._id;
@@ -309,7 +306,7 @@ export default function ChatPage() {
                         finalMsgArray.push(user);
                         finalMsgArray.push(system);
                     })
-                    setMessages((prev) => [...prev,...finalMsgArray]);
+                    setMessages((prev) => [...prev, ...finalMsgArray]);
                     setExclusionArray((prev) => [...prev, ...data.data.map((obj) => {
                         if (obj.user.role == "user") {
                             return obj.user._id;
@@ -416,7 +413,7 @@ export default function ChatPage() {
                                         {currYear - s.year == 0 ? "Current Self" : `${currYear - s.year} y/o self`}
                                     </span>
                                     <span className="selves__date">
-                                        {s.date.day}/{s.date.month}/{s.date.year}
+                                        {s.date.day}/{s.date.month}/{s.year}
                                     </span>
                                 </div>
                             ))}
@@ -445,7 +442,7 @@ export default function ChatPage() {
                                 {profilePic != null ? (
                                     <img src={profilePic} alt="I" />
                                 ) : (
-                                    username?.charAt(0).toUpperCase()
+                                    <span>{username?.charAt(0).toUpperCase()}</span>
                                 )}
                             </div>
                             {showMoreInfo && (
@@ -489,7 +486,7 @@ export default function ChatPage() {
                                 {profilePic != null ? (
                                     <img src={profilePic} alt="P" />
                                 ) : (
-                                    username?.charAt(0).toUpperCase()
+                                    <span>{username?.charAt(0).toUpperCase()}</span>
                                 )}
                             </div>
                             <div className="chatmain__who">

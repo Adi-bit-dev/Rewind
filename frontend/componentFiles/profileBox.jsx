@@ -21,12 +21,6 @@ export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, 
     };
 
     const handleUpdateClick = async () => {
-        console.log({
-            username,
-            about,
-            birthday,
-            importedData: pasted,
-        });
         const separatedArray = birthday.split("-")
         const year = separatedArray[0];
         const month = separatedArray[1];
@@ -76,14 +70,14 @@ export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, 
     };
 
     const handleImageChange = (e) => {
-        const file = e.target.files[0];
+        const file = e.target.files[0]; // for cloudinary upload
         if (!file) return;
 
         const url = URL.createObjectURL(file);
-        console.log(url); // Blob URL
+        // console.log(url); // Blob URL for previewing the image
         setProfilePic(url);
         // If you want the actual File object:
-        console.log(file);
+        // console.log(file);
     };
 
     return (

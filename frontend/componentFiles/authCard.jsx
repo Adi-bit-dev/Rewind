@@ -1,7 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { handleSignIn } from "../utils/utility";
-import { isValidEmail } from "../utils/utility";
+import { handleSignIn, isValidEmail, setUserIDInLocalStorage } from "../utils/utility";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import BirthdayBox from "./birthdayBox";
@@ -11,7 +10,6 @@ export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
     const [show, setShow] = useState(false);
     const [type, setType] = useState("google");
-    const [userID, setUserID] = useState(null);
     const [loading, setLoading] = useState(false);
 
     const [email, setEmail] = useState("");
@@ -95,30 +93,32 @@ export function AuthCard({ mode, setMode, showText }) {
         }
     }
     async function handleGoogleAuth() {
-        const userID = localStorage.getItem("RewinduserID");
-        if (userID) {
-            // when user ID exists
+        if (email) {
+            // when user email exists
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    userID: userID,
+                    email: email,
                     type: "isBirthProvided"
                 })
             });
             if (res.ok) {
                 const data = await res.json();
-                console.log(data);
+                const retreivedUserID = data.userID;
+                console.log("Retreived userID from backend: ", retreivedUserID);
                 if (Object.keys(data.info).length == 0) {
                     // show the birthday box to update the birthInfo
+                    setUserIDInLocalStorage(retreivedUserID);
                     setType("manual"); // motive is to update info
-                    setUserID(userID);
                     setShow(true);
+                    // save the new userID in localStorage
                 }
                 else {
                     // when user had already provided birth Info
+                    setUserIDInLocalStorage(retreivedUserID);
                     router.push("/pages/chat");
                     return;
                 }
@@ -129,15 +129,17 @@ export function AuthCard({ mode, setMode, showText }) {
             }
         }
         else {
+            console.log("User has never logged in");
             // when user has  never logged in
             handleSignIn(); // this reloads the window
         }
     }
-    const { status } = useSession();
+    const { status, data: session } = useSession();
     useEffect(() => {
         if (status === "authenticated") {
             if (typeof window !== "undefined") {
                 const userID = localStorage.getItem("RewinduserID");
+                setEmail(session?.user?.email);
                 if (userID) {
                     return;
                 }
