@@ -469,6 +469,7 @@ class updateUserInfo(BaseModel):
     payload: Dict[str, Any]
     userPast: str = ""
     subscriptionID: str = ""
+    messageCount: int = 0
 @app.post("/update-user-info")
 def update(data: updateUserInfo):
     if data.userID == None or data.field == None:
@@ -517,8 +518,16 @@ def update(data: updateUserInfo):
                         }
                     }
                 )
+            # resent the message limit count each month
             elif data.field == "reset-count":
-                pass
+                userCollection.update_one(
+                    {"_id": ObjectId(data.userID)},
+                    {
+                        "$set": {
+                            "messageCount": data.messageCount
+                        }
+                    }
+                )
             elif data.field == "upgrade-plan":
                 # upgrade the user plan
                 if data.subscriptionID == None:
@@ -594,7 +603,9 @@ def retreiveData(data: retreiveUserInfo):
                         "plan": user["plan"],
                         "DOB": bdayObj,
                         "about": about,
-                        "docCount": totalDocuments
+                        "docCount": totalDocuments,
+                        "plan": user["plan"],
+                        "limit": LIMIT
                     }
                 )
             elif data.type == "isBirthProvided":
@@ -697,4 +708,29 @@ async def createNewTimeline(data: newTimelinePayload):
                         }
                     }
                 }
+            )
+class retreiveGeneralDataPayload(BaseModel):
+    type: str
+@app.post("/retreive-general-data")
+def retreiveGeneralData(data: retreiveGeneralDataPayload):
+    if data.type == None:
+        return JSONResponse(
+            status_code=400,
+            content={"message": "Data not provided"}
+        )
+    else:
+        try:
+            if data.type == "retreive-base-plan-users":
+                users = list(userCollection.find({"plan": "basic"}))
+                return JSONResponse(
+                    status_code=200,
+                    content={
+                        "users": jsonable_encoder(users, custom_encoder={ObjectId: str})
+                    }
+                )
+        except Exception as e:
+            print("Encountered error: ", e)
+            return JSONResponse(
+                status_code=500,
+                content={"message": "Internal server error"}
             )
