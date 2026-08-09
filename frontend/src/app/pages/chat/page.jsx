@@ -108,6 +108,7 @@ export default function ChatPage() {
             "onClose": () => setShowMessage(false)
         }
     }
+    const [allowed, setAllowed] = useState(true);
     useEffect(() => {
         if (typeof window != "undefined") {
             // when we user has not logged in with google
@@ -132,10 +133,14 @@ export default function ChatPage() {
                     });
                     if (res.ok) {
                         const data = await res.json();
-                        console.log("Retreived data from rewind: ", data);
+                        // console.log("Retreived data from rewind: ", data);
                         setProfilePic(data.profilePic || null);
                         setUsername(data.username || "");
                         setPlan(data.plan);
+                        if (data.plan == "basic" && data.docCount >= data.limit) {
+                            setAllowed(false);
+                            setPlan("basic");
+                        }
                         setTimeLines(data.timelines);
                         setAbout(data.about);
                         setDocCount(data.docCount);
@@ -165,7 +170,7 @@ export default function ChatPage() {
             return;
         }
         const data = {
-            year: currYear,
+            year: selectedTimeline,
             userID: userID,
             isfirstBoot: true,
             exclusionArray: exclusionArray,
@@ -174,6 +179,7 @@ export default function ChatPage() {
         async function fetchInitialChat() {
             setChatLoading(true);
             setMessage([]);
+            // console.log("Data being sent to chat endpoint: ", data);
             const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/chat`, {
                 method: "POST",
                 headers: {
@@ -184,7 +190,7 @@ export default function ChatPage() {
             if (res.ok) {
                 const data = await res.json();
                 const finalMsgArray = [];
-                // console.log("Retreived data: ", data.data);
+                console.log("Retreived data: ", data.data);
                 data.data.map((obj) => {
                     const user = obj.user;
                     const system = obj.system;
@@ -243,7 +249,7 @@ export default function ChatPage() {
             }
             setMessages(prev => [...prev, dataToStore]);
             setDocCount(docCount + 1);
-            console.log(data);
+            // console.log(data);
         }
         else {
             if (res.status == 403) {
@@ -276,7 +282,7 @@ export default function ChatPage() {
     const chatBodyRef = useRef(null);
     useEffect(() => {
         async function fetchMoreChats() {
-            if (extraChatsLoading == true) {
+            if (extraChatsLoading == true || selectedTimeline == null || userID == null) {
                 return;
             }
             else {
@@ -298,7 +304,7 @@ export default function ChatPage() {
                 if (res.ok) {
                     const data = await res.json();
                     shouldScrollToBottom.current = false;
-                    console.log("Received older chats data: ", data);
+                    // console.log("Received older chats data: ", data);
                     const finalMsgArray = [];
                     data.data.map((obj) => {
                         const user = obj.user;
@@ -324,7 +330,7 @@ export default function ChatPage() {
             // console.log(element.scrollTop);
             const isAtBottom = element.scrollTop + element.clientHeight >= element.scrollHeight - 5;
             if (isAtBottom && messages.length > 0 && extraChatsLoading == false) {
-                console.log("Reached bottom, fetching more chats");
+                // console.log("Reached bottom, fetching more chats");
                 fetchMoreChats();
             }
         };
@@ -440,7 +446,10 @@ export default function ChatPage() {
                         <div className="sidebar__user" style={{ position: "relative" }}>
                             <div className="user__avatar">
                                 {profilePic != null ? (
-                                    <img src={profilePic} alt="I" />
+                                    <img src={profilePic} onError={()=> {
+                                        console.log("Error loading profile pic, setting to null");
+                                        setProfilePic(null);
+                                    }} alt="I" />
                                 ) : (
                                     <span>{username?.charAt(0).toUpperCase()}</span>
                                 )}
@@ -548,7 +557,7 @@ export default function ChatPage() {
                                     aria-label="Send"
                                     onClick={() => handleMessageSendClick()}
                                     style={validInput != true || messageLoading == true ? { backgroundColor: "grey" } : null}
-                                    disabled={validInput != true || messageLoading == true ? true : false}
+                                    disabled={(validInput != true || messageLoading == true) || !allowed ? true : false}
                                 >
                                     <ArrowRight size={18} />
                                 </button>
