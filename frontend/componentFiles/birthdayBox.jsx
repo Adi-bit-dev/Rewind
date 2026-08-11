@@ -12,7 +12,7 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
-export default function BirthdayBox({type = "google", userData}) {
+export default function BirthdayBox({type = "google"}) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
     const [year, setYear] = useState("");
@@ -24,10 +24,21 @@ export default function BirthdayBox({type = "google", userData}) {
     const [username, setUsername] = useState(null);
     const [profilePic, setProfilePic] = useState(null);
     const [email, setEmail] = useState(null);
+    const [userID, setUserID] = useState(null);
     useEffect(()=> {
         setProfilePic(session?.user?.image);
         setUsername(session?.user.name);
         setEmail(session?.user?.email);
+
+        if (typeof window != "undefined"){
+            const storedUserID = localStorage.getItem("RewinduserID");
+            if (storedUserID) {
+                setUserID(storedUserID);
+            }
+            else {
+                router.push("/pages/authPage");
+            }
+        }
     }, [session]);
     const handleNext = async () => {
         const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
@@ -71,31 +82,48 @@ export default function BirthdayBox({type = "google", userData}) {
             }
         }
         else {
-            // when we have to simply update the info
-            const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
+            // when we have to simply update the info and signup
+            const userData = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-user-data`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: userData.username,
-                    password: userData.password,
-                    email: userData.email,
-                    day: day,
-                    year: year,
-                    month: month
+                    userID: userID,
+                    type: "default"
                 })
             });
-            if (res.ok) {
-                const data = await res.json();
-                console.log("Success");
-                router.push("/pages/chat");
-                localStorage.setItem("RewinduserID", data.userID);
+            if (!userData.ok) {
+                alert("An error occurred please try again later");
                 return;
             }
             else {
-                alert("An error occurred please try again later");
-                return;
+                const retreivedUserData = await userData.json();
+                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/sign-up`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username: retreivedUserData.username,
+                        password: retreivedUserData.password,
+                        email: retreivedUserData.email,
+                        day: day,
+                        year: year,
+                        month: month
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    console.log("Success");
+                    router.push("/pages/chat");
+                    localStorage.setItem("RewinduserID", data.userID);
+                    return;
+                }
+                else {
+                    alert("An error occurred please try again later");
+                    return;
+                }
             }
         }
     };

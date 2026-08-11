@@ -6,20 +6,22 @@ import { useSession } from "next-auth/react";
 import BirthdayBox from "./birthdayBox";
 import "../componentStyles/authCardStyles.css";
 
+
+//  <---------------- IMPORTANT INFORMATION ABOUT MODES ---------------->
+// GOOGLE -> UPDATE BIRTH INFO
+// MANUAL -> CREATE ACCOUNT AND UPDATE BIRTH INFO
+
 export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
     const [show, setShow] = useState(false);
     const [type, setType] = useState("google");
     const [loading, setLoading] = useState(false);
-
     const [email, setEmail] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, showError] = useState(false);
     const [errorText, setErrorText] = useState("");
-    const [userData, setUserData] = useState(null);
     const router = useRouter();
-
     const onSubmit = (e) => {
         e.preventDefault();
     };
@@ -108,11 +110,11 @@ export function AuthCard({ mode, setMode, showText }) {
             if (res.ok) {
                 const data = await res.json();
                 const retreivedUserID = data.userID;
-                console.log("Retreived userID from backend: ", retreivedUserID);
+                
                 if (Object.keys(data.info).length == 0) {
                     // show the birthday box to update the birthInfo
                     setUserIDInLocalStorage(retreivedUserID);
-                    setType("manual"); // motive is to update info
+                    setType("google"); // motive is to update info
                     setShow(true);
                     // save the new userID in localStorage
                 }
@@ -151,7 +153,7 @@ export function AuthCard({ mode, setMode, showText }) {
         }
     }, [status]);
     if (show == true) {
-        return <BirthdayBox type={type} userData={userData} />
+        return <BirthdayBox type={type} />
     }
     return (
         <div className="auth-card">
