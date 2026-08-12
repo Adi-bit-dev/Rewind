@@ -83,3 +83,15 @@
     display: none;
   }
 }
+
+@media (max-width: 650px) {
+  .hero__title{
+    text-align: center;
+  }
+  .hero__lede{
+    text-align: center;
+  }
+  .hero__cta-row{
+    align-items: center;
+  }
+}
