@@ -45,6 +45,7 @@
 .hero__cta-note {
   font-size: 13px;
   color: var(--muted);
+  margin-left: 5px;
 }
 
 .hero__waves {

@@ -5,22 +5,19 @@ import {
     SquarePen,
     Plus,
     MessageSquare,
-    Camera,
-    BarChart3,
     User,
-    Settings,
     Clock,
     Sparkles,
     ChevronDown,
     History,
-    MoreVertical,
     ArrowRight,
     Menu,
     X,
     Power,
     CircleAlert,
     ServerCrash,
-    Infinity
+    Infinity,
+    BadgeQuestionMarkIcon
 } from "lucide-react";
 import "../../../../componentStyles/landingPage.css";
 import "../../../../componentStyles/chatPages.css"
@@ -35,7 +32,7 @@ import MessageBox from "../../../../componentFiles/messageBox";
 const navItems = [
     { icon: MessageSquare, label: "Chat", active: true },
     { icon: User, label: "Profile" },
-    // { icon: Camera, label: "Snapshots" },
+    // { icon: BadgeQuestionMarkIcon, label: "Contact Support" },
     // { icon: BarChart3, label: "Insights" },
     // { icon: Settings, label: "Settings" },
 ];

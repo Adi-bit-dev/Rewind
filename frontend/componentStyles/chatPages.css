@@ -19,6 +19,27 @@
   gap: 18px;
   background: #fff;
   overflow-y: auto;
+
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: #999 transparent;
+}
+
+.chatpage__sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chatpage__sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chatpage__sidebar::-webkit-scrollbar-thumb {
+  background: #d0d0d0;
+  border-radius: 999px;
+}
+
+.chatpage__sidebar::-webkit-scrollbar-thumb:hover {
+  background: #999;
 }
 
 .sidebar__brand {

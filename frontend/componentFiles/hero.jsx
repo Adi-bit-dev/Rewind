@@ -9,7 +9,7 @@ export default function Hero() {
         <div className="hero__copy">
           <h1 className="hero__title">
             Talk to
-            <br /> your <em>past</em> self.
+            <br /> you're <em>past</em> self.
           </h1>
           <p className="hero__lede">
             Rewind brings your memories, thoughts, and experiences together so
@@ -18,10 +18,10 @@ export default function Hero() {
           </p>
           <div className="hero__cta-row">
             <a href="/pages/authPage" className="btn-primary">
-              Get started for free
+              Explore your past self
               <ArrowRight />
             </a>
-            <span className="hero__cta-note">No credit card required</span>
+            <span className="hero__cta-note">Somewhere between then and now.</span>
           </div>
         </div>
 
