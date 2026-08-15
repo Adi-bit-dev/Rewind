@@ -734,3 +734,10 @@ def retreiveGeneralData(data: retreiveGeneralDataPayload):
                 status_code=500,
                 content={"message": "Internal server error"}
             )
+class tempPayload(BaseModel):
+    type: str = ""
+    message: str = ""
+    uid: str = ""
+@app.post("/temp-chat")
+def tempChar(data: tempPayload):
+    pass
