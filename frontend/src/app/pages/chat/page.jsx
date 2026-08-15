@@ -187,7 +187,7 @@ export default function ChatPage() {
             if (res.ok) {
                 const data = await res.json();
                 const finalMsgArray = [];
-                console.log("Retreived data: ", data.data);
+                // console.log("Retreived data: ", data.data);
                 data.data.map((obj) => {
                     const user = obj.user;
                     const system = obj.system;

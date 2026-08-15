@@ -1,0 +1,456 @@
+.tchat {
+  --tc-bg: #ffffff;
+  --tc-panel: #fbfbfa;
+  --tc-ink: #0b0b0b;
+  --tc-muted: #6f6f6f;
+  --tc-line: #e6e6e4;
+  --tc-surface: #f2f2f0;
+  --tc-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--tc-bg);
+  color: var(--tc-ink);
+  font-family: var(--tc-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tchat *,
+.tchat *::before,
+.tchat *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Sidebar ---------- */
+.tchat__side {
+  width: 300px;
+  flex-shrink: 0;
+  background: var(--tc-panel);
+  border-right: 1px solid var(--tc-line);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.tchat__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px 6px;
+}
+
+.tchat__brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--tc-surface);
+  display: grid;
+  place-items: center;
+  color: var(--tc-ink);
+}
+
+.tchat__brand-name {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tchat__newchat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--tc-line);
+  border-radius: 12px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tc-ink);
+  cursor: pointer;
+}
+
+.tchat__newchat:hover {
+  background: var(--tc-surface);
+}
+
+.tchat__daylabel {
+  font-size: 13px;
+  color: var(--tc-muted);
+  padding-left: 4px;
+}
+
+.tchat__threads {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tchat__thread {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--tc-ink);
+}
+
+.tchat__thread:hover,
+.tchat__thread--active {
+  background: var(--tc-surface);
+}
+
+.tchat__thread-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tchat__avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #d9d9d6;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tchat__avatar--lg {
+  width: 44px;
+  height: 44px;
+}
+
+.tchat__note {
+  margin-top: auto;
+  border: 1px solid var(--tc-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  gap: 10px;
+}
+
+.tchat__note-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.tchat__note-text {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4a4a4a;
+  margin: 0;
+}
+
+.tchat__settings {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 4px 2px;
+  border-top: 1px solid var(--tc-line);
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--tc-ink);
+  cursor: pointer;
+}
+
+/* ---------- Main ---------- */
+.tchat__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--tc-bg);
+}
+
+.tchat__topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--tc-line);
+}
+
+.tchat__menu {
+  display: none;
+  border: 1px solid var(--tc-line);
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--tc-ink);
+}
+
+.tchat__spacer {
+  flex: 1;
+}
+
+.tchat__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 1px solid var(--tc-line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--tc-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tchat__icon-btn {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--tc-line);
+  border-radius: 12px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--tc-ink);
+}
+
+.tchat__scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tchat__banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  border: 1px solid var(--tc-line);
+  border-radius: 14px;
+  padding: 22px 20px;
+  background: #fff;
+}
+
+.tchat__banner-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.tchat__banner-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #3d3d3d;
+  white-space: pre-line;
+}
+
+.tchat__banner-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--tc-ink);
+  padding: 2px;
+}
+
+.tchat__divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--tc-muted);
+  font-size: 13.5px;
+}
+
+.tchat__divider::before,
+.tchat__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--tc-line);
+}
+
+.tchat__msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 62%;
+}
+
+.tchat__msg--me {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.tchat__msg--them {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.tchat__msg-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.tchat__bubble {
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.tchat__msg--me .tchat__bubble {
+  background: var(--tc-surface);
+}
+
+.tchat__msg--them .tchat__bubble {
+  background: #fff;
+  border: 1px solid var(--tc-line);
+}
+
+.tchat__bubble-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.tchat__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--tc-muted);
+  margin-top: 8px;
+}
+
+.tchat__msg--them .tchat__meta {
+  padding-left: 58px;
+}
+
+/* ---------- Composer ---------- */
+.tchat__composer-wrap {
+  padding: 12px 32px 20px;
+}
+
+.tchat__composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--tc-line);
+  border-radius: 14px;
+  padding: 12px 12px 12px 22px;
+  background: #fff;
+}
+
+.tchat__composer input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 15.5px;
+  color: var(--tc-ink);
+  padding: 12px 0;
+}
+
+.tchat__composer input::placeholder {
+  color: #9a9a9a;
+}
+
+.tchat__send {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #0b0b0b;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tchat__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--tc-muted);
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* ---------- Mobile ---------- */
+.tchat__backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 40;
+}
+
+@media (max-width: 900px) {
+  .tchat__menu {
+    display: grid;
+  }
+  .tchat__side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  }
+  .tchat__side--open {
+    transform: translateX(0);
+  }
+  .tchat__backdrop--show {
+    display: block;
+  }
+  .tchat__msg {
+    max-width: 88%;
+  }
+  .tchat__scroll {
+    padding: 16px 16px 4px;
+  }
+  .tchat__topbar {
+    padding: 12px 14px;
+  }
+  .tchat__composer-wrap {
+    padding: 10px 14px 16px;
+  }
+  .tchat__pill {
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+  .tchat__banner {
+    padding: 16px;
+    gap: 12px;
+  }
+  .tchat__msg--them .tchat__meta {
+    padding-left: 52px;
+  }
+}
