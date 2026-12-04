@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import "../../../../pageStyles/tempPage.css";
 
+// Renders a static temporary-session chat prototype.
 export default function TempChatPage() {
     const [open, setOpen] = useState(false);
     const [banner, setBanner] = useState(true);

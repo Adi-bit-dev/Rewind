@@ -1,3 +1,5 @@
+"""Create and initialize user personality and life-characteristics records."""
+
 import pymongo
 # initialise mongodb
 mongoClient = pymongo.MongoClient("mongodb+srv://stevejonsonmyemail_db_user:5U1i30IGnIPnKsLE@notely.mlzjgrf.mongodb.net/?appName=Notely")
@@ -5,6 +7,13 @@ database = mongoClient["Notely"]
 characteristics_collection = database["characteristics"]
 
 def create_characteristics_document(userID, DOB = {}):
+    """
+    Create a default characteristics document for a newly registered user.
+
+    The document provides the existing fields that memory-extraction prompts
+    may update as Rewind learns more about the user's goals, personality,
+    interests, relationships, and life status.
+    """
     document = {
         "DOB": DOB,
         "Country": "",

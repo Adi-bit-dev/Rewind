@@ -35,6 +35,7 @@ const steps = [
   },
 ];
 
+// Displays the three main steps of the Rewind user journey.
 export default function HowItWorks() {
   return (
     <section className="how" id="how">

@@ -1,3 +1,4 @@
+// Monthly cron route that resets message usage for basic-plan users.
 export async function GET() {
     const users = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/retreive-general-data`, {
         method: "POST",

@@ -1,5 +1,7 @@
 import NextAuth from 'next-auth';
 import GoogleProvider from 'next-auth/providers/google';
+
+// Shared NextAuth configuration for Google OAuth and session signing.
 export const authOptions = {
     providers: [
         GoogleProvider({

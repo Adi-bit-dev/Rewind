@@ -5,6 +5,7 @@ import HowItWorks from "./howItWorks";
 import CtaBanner from "./ctaBanner";
 import "../componentStyles/landingPage.css";
 
+// Composes the landing page from navigation, hero, feature, and conversion sections.
 export default function LandingPage() {
   return (
     <div className="landing">

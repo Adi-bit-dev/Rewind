@@ -11,6 +11,7 @@ import "../componentStyles/authCardStyles.css";
 // GOOGLE -> UPDATE BIRTH INFO
 // MANUAL -> CREATE ACCOUNT AND UPDATE BIRTH INFO
 
+// Handles manual sign-in/sign-up and initiates Google OAuth where required.
 export function AuthCard({ mode, setMode, showText }) {
     const [showPw, setShowPw] = useState(false);
     const [show, setShow] = useState(false);
@@ -25,9 +26,12 @@ export function AuthCard({ mode, setMode, showText }) {
     const onSubmit = (e) => {
         e.preventDefault();
     };
+
+    // Controls which secondary text is shown when the birthday box opens.
     useEffect(() => {
         showText(!show);
     }, [show, showText]);
+    // Submits manual credentials or opens birthday collection for signup.
     async function handleSubmitClick() {
         setLoading(true);
         if (loading == true) {
@@ -94,6 +98,7 @@ export function AuthCard({ mode, setMode, showText }) {
             }
         }
     }
+    // Checks existing Google accounts and starts sign-in or birthday setup.
     async function handleGoogleAuth() {
         if (email) {
             // when user email exists

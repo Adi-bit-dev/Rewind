@@ -13,6 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Site-wide metadata for search engines and browser tabs.
 export const metadata = {
   title: "Rewind - Chat with you're past self",
   description: "Rewind is an AI companion that lets you talk to past versions of yourself. Using your memories, goals, experiences, and life events, it creates meaningful conversations with the person you used to be. Reflect on your journey, revisit forgotten dreams, and gain perspective from your own story. Rewind transforms your memories into conversations that grow with you over time.",

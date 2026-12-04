@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import ChatPreview from "./chatPreview";
 import "../componentStyles/hero.css";
 
+// Introduces Rewind and presents the primary action plus a chat preview.
 export default function Hero() {
   return (
     <section className="hero">

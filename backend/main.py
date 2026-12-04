@@ -1,3 +1,5 @@
+"""FastAPI application that serves Rewind accounts, timelines, chat, and plans."""
+
 import json
 from bson import ObjectId
 from groq import Groq
@@ -51,6 +53,13 @@ LIMIT = 150
 
 # the function runs in the background 
 def processText(text, userID, characterData, messageID):
+    """
+    Run background memory extraction after a user sends a message.
+
+    The text is compared with the user's characteristics, any newly discovered
+    key point is stored in the vector-memory service, and profile updates are
+    applied to the MongoDB characteristics document.
+    """
     if userID == None or characterData == None:
         return
     else:
@@ -85,6 +94,12 @@ def processText(text, userID, characterData, messageID):
 
 # this function is responsible for differentiating between fee and premium
 def isAllowed(userID):
+    """
+    Check whether a user may create another chat message.
+
+    Premium users are always allowed. Basic users are limited to the module's
+    configured monthly message count.
+    """
     if userID == None:
         return False
     else:
@@ -106,6 +121,7 @@ def isAllowed(userID):
                     return True
 # payload_structure
 class SignUpData(BaseModel):
+    """Account and birth-date fields used for manual and Google registration."""
     username: str
     profile_pic: Optional[str] = None
     email: str
@@ -116,6 +132,7 @@ class SignUpData(BaseModel):
 # sign up endpoint
 @app.post("/sign-up")
 async def signUp(data: SignUpData):
+    """Create a manual account and its initial timeline and characteristics."""
     # check if necessary data exists
     if data.username is not None and data.email is not None and data.password is not None:
         try:
@@ -170,11 +187,13 @@ async def signUp(data: SignUpData):
         )
 # payload_structure
 class SignInData(BaseModel):
+    """Credentials submitted for manual username/password sign-in."""
     username: str
     password: str
 # sign in endpoint
 @app.post("/sign-in")
 async def signIn(data:SignInData):
+    """Authenticate a manual account and return its MongoDB user ID."""
     if data.username is not None or data.password is not None:
         try:
             userExists = userCollection.find_one({"username": data.username})
@@ -211,6 +230,7 @@ async def signIn(data:SignInData):
         )
 @app.post("/google-login")
 async def google_login(data:SignUpData):
+    """Create or retrieve the MongoDB account associated with a Google login."""
     if data.email is not None or data.username is not None:
         try:
             user = userCollection.find_one({"email": data.email})
@@ -268,6 +288,7 @@ async def google_login(data:SignUpData):
         )
 # chat endpoint payload structure
 class chatPayload(BaseModel):
+    """Payload for initial chat history retrieval or sending a new message."""
     text: str = ""
     isfirstBoot: bool = True
     exclusionArray: list = []
@@ -276,6 +297,13 @@ class chatPayload(BaseModel):
 # chat endpoint -> the core of everything
 @app.post("/chat")
 async def main(data: chatPayload, bgTask: BackgroundTasks):
+    """
+    Return timeline chat history or generate a response as the past self.
+
+    Initial requests are paginated by excluded message IDs. New-message
+    requests retrieve recent context and memories, call Groq, store the answer,
+    and schedule profile/memory extraction in the background.
+    """
     if data.userID is not None:
         try:
             # we are returning paginated data no message by user is sent
@@ -430,6 +458,7 @@ async def main(data: chatPayload, bgTask: BackgroundTasks):
 # root path
 @app.get("/")
 def Home():
+    """Return a simple health/status response for the API service."""
     return JSONResponse(
         status_code=200,
         content={
@@ -438,10 +467,12 @@ def Home():
     )
 # delete memory for a specific year endpoint
 class deleteMemoryPayload(BaseModel):
+    """Identifies a user and timeline year whose memories should be deleted."""
     userID: str
     year: int
 @app.post("/delete-year-memory")
 def deleteMemory(data: deleteMemoryPayload):
+    """Forward a user's year-memory deletion request to the memory service."""
     if data.userID == None or data.year == None:
         return JSONResponse(
             status_code=400,
@@ -464,6 +495,7 @@ def deleteMemory(data: deleteMemoryPayload):
                 content={"message": "Internal server error"}
             )
 class updateUserInfo(BaseModel):
+    """User field update payload for profile, usage, birth, and plan changes."""
     userID: str
     field: str
     payload: Dict[str, Any]
@@ -472,6 +504,12 @@ class updateUserInfo(BaseModel):
     messageCount: int = 0
 @app.post("/update-user-info")
 def update(data: updateUserInfo):
+    """
+    Apply a named update to a user's MongoDB record or characteristics.
+
+    Supported fields include birth-date information, profile data, monthly
+    message-count resets, and premium-plan upgrades.
+    """
     if data.userID == None or data.field == None:
         return JSONResponse(
             status_code=400,
@@ -561,11 +599,18 @@ def update(data: updateUserInfo):
                 }
             )
 class retreiveUserInfo(BaseModel):
+    """Identifies a user and selects the type of profile data to retrieve."""
     userID: str = ""
     type: str
     email: str = ""
 @app.post("/retreive-user-data")
 def retreiveData(data: retreiveUserInfo):
+    """
+    Retrieve a profile, timeline, birth-date, usage, or plan data view.
+
+    Lookup may use either a MongoDB user ID or an email address, and the
+    ``type`` field selects the exact response shape.
+    """
     if data.userID == None and data.email == None:
         return JSONResponse(
             status_code=400,
@@ -659,10 +704,12 @@ def retreiveData(data: retreiveUserInfo):
             else:
                 pass
 class newTimelinePayload(BaseModel):
+    """Identifies a user and the past year for a newly created timeline."""
     userID: str
     year: int
 @app.post("/new-timeline")
 async def createNewTimeline(data: newTimelinePayload):
+    """Append a new timeline entry containing its creation date to a user."""
     if data.userID == None or data.year == None:
         return JSONResponse(
             status_code=400,
@@ -710,9 +757,11 @@ async def createNewTimeline(data: newTimelinePayload):
                 }
             )
 class retreiveGeneralDataPayload(BaseModel):
+    """Selects a general data aggregation or scheduled-maintenance operation."""
     type: str
 @app.post("/retreive-general-data")
 def retreiveGeneralData(data: retreiveGeneralDataPayload):
+    """Retrieve maintenance data, including all users on the basic plan."""
     if data.type == None:
         return JSONResponse(
             status_code=400,
@@ -735,9 +784,11 @@ def retreiveGeneralData(data: retreiveGeneralDataPayload):
                 content={"message": "Internal server error"}
             )
 class tempPayload(BaseModel):
+    """Reserved payload shape for the unfinished temporary-chat route."""
     type: str = ""
     message: str = ""
     uid: str = ""
 @app.post("/temp-chat")
 def tempChar(data: tempPayload):
+    """Provide a placeholder for future temporary-session chat behavior."""
     pass

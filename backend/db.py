@@ -1,0 +1,1 @@
+"""Legacy MongoDB connection helper for the characteristics collection."""

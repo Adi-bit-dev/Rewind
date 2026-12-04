@@ -41,6 +41,8 @@ const now = new Date();
 const currYear = now.getFullYear();
 const currMonth = now.getMonth() + 1;
 const currDay = now.getDate();
+
+// Main authenticated chat experience for timelines, profile, and past-self messages.
 export default function ChatPage() {
     const [open, setOpen] = useState(false);
     const [username, setUsername] = useState(null);
@@ -73,7 +75,8 @@ export default function ChatPage() {
     const bottomRef = useRef(null);
     const shouldScrollToBottom = useRef(false);
     const [firstLoad, setFirstLoad] = useState(true);
-    // scroll to the last message
+
+    // Scrolls to the newest message after loading or sending chat content.
     useEffect(() => {
         if (shouldScrollToBottom.current == true || firstLoad == true) {
             // references the chat component/section body
@@ -111,6 +114,8 @@ export default function ChatPage() {
             // when we user has not logged in with google
             const storedUserID = localStorage.getItem("RewinduserID");
             setUserID(storedUserID);
+
+            // Loads profile fields, plan status, timelines, and birth data.
             async function getUserData() {
                 const userID = localStorage.getItem("RewinduserID");
                 if (!userID) {
@@ -173,6 +178,8 @@ export default function ChatPage() {
             exclusionArray: exclusionArray,
             text: ""
         }
+
+        // Retrieves the initial page of chat pairs for the selected timeline.
         async function fetchInitialChat() {
             setChatLoading(true);
             setMessage([]);
@@ -213,6 +220,7 @@ export default function ChatPage() {
         }
         fetchInitialChat(); // invoke the function
     }, [selectedTimeline, userID]);
+    // Sends the composed message and appends the generated response to state.
     async function handleMessageSendClick() {
         if (!userID || userText == "" || messageLoading == true) {
             return;
@@ -270,6 +278,8 @@ export default function ChatPage() {
             setValidInput(false);
         }
     }, [userText]);
+
+    // Signs the user out and lets NextAuth return them to the landing page.
     function handleLogoutClick() {
         setShowMoreInfo(false);
         handleSignOut(); // this reloads the page

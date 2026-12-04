@@ -12,6 +12,7 @@ const months = [
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 120 }, (_, i) => currentYear - i);
 
+// Collects birth-date information and completes manual or Google account setup.
 export default function BirthdayBox({type = "google"}) {
     const [day, setDay] = useState("");
     const [month, setMonth] = useState("");
@@ -25,6 +26,8 @@ export default function BirthdayBox({type = "google"}) {
     const [profilePic, setProfilePic] = useState(null);
     const [email, setEmail] = useState(null);
     const [userID, setUserID] = useState(null);
+
+    // Reads authenticated Google profile data or the stored manual account ID.
     useEffect(()=> {
         setProfilePic(session?.user?.image);
         setUsername(session?.user.name);
@@ -40,6 +43,7 @@ export default function BirthdayBox({type = "google"}) {
             }
         }
     }, [session]);
+    // Creates or completes the account after validating the selected birth date.
     const handleNext = async () => {
         const isvalidYear = new Date().getFullYear() - parseInt(year) > 0;
         if (type == "google") {

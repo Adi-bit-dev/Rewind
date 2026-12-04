@@ -2,6 +2,7 @@
 import { useState } from "react";
 import "../componentStyles/timelineStyles.css";
 
+// Creates an age-based past timeline for the authenticated user.
 export function TimelineBox({ showTimeline, setTimelines, existingTimelines }) {
     const [age, setAge] = useState("17");
     const [loading, setLoading] = useState(false);
@@ -12,6 +13,8 @@ export function TimelineBox({ showTimeline, setTimelines, existingTimelines }) {
     const existingAgesArray = existingTimelines.map((obj)=>{
         return currDate - obj.year
     });
+
+    // Validates the selected age and creates it as a new backend timeline.
     const handleCreate = async () => {
         const year = new Date().getFullYear() - Number(age);
         const userID = localStorage.getItem("RewinduserID");

@@ -6,6 +6,7 @@ import { Features } from "../../../../componentFiles/features";
 import { Logo } from "../../../../componentFiles/logo";
 import "../../../../pageStyles/authPage.css";
 
+// Displays manual/Google sign-in and sign-up flows with birthday setup.
 export default function AuthPage() {
   const [mode, setMode] = useState("signin");
   const [showText, setShowText] = useState(true);

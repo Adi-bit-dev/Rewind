@@ -5,6 +5,7 @@ import "../componentStyles/profileBoxStyles.css";
 const EXPORT_PROMPT =
     "Please provide a comprehensive summary of our conversations, including key topics, personal details about me, my goals, habits, preferences, and any other relevant information you've learned about me.";
 
+// Displays editable profile, birthday, and account-context fields.
 export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, aboutUser, DOB }) {
     const monthNumber = new Date(`${DOB.month} 1, 2000`).getMonth() + 1;
     const formattedDOB = `${DOB.year}-${String(monthNumber).padStart(2, "0")}-${String(DOB.day).padStart(2, "0")}`;
@@ -16,10 +17,12 @@ export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, 
     const [pasted, setPasted] = useState("");
     const inputRef = useRef(null);
 
+    // Copies a prompt that helps users export context from another AI service.
     const handleCopy = () => {
         navigator.clipboard?.writeText(EXPORT_PROMPT);
     };
 
+    // Sends edited profile and birth-date fields to the backend.
     const handleUpdateClick = async () => {
         const separatedArray = birthday.split("-")
         const year = separatedArray[0];
@@ -69,6 +72,7 @@ export function ProfileBox({ showProfile, userID, UserprofilePic, Userusername, 
         showProfile(false);
     };
 
+    // Creates a local preview URL for a newly selected profile image.
     const handleImageChange = (e) => {
         const file = e.target.files[0]; // for cloudinary upload
         if (!file) return;

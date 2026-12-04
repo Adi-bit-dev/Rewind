@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import "../componentStyles/ctaBanner.css";
 
+// Provides the final call-to-action section on the landing page.
 export default function CtaBanner() {
   return (
     <section className="cta" id="start">

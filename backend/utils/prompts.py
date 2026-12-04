@@ -1,4 +1,8 @@
+"""Prompt templates used for profile extraction and past-self conversations."""
+
+
 def generate_memory_extraction_prompt(characteristics_json, user_message):
+    """Build a strict JSON prompt that identifies updates and a key memory."""
     if characteristics_json == None or user_message == None:
         raise ValueError("Missing required parameter, All parameters must be provided!")
     else:
@@ -67,6 +71,10 @@ def generate_memory_extraction_prompt(characteristics_json, user_message):
     return prompt
 
 def generate_main_prompt(userMessages, systemMessages, Memories, currentText):
+    """
+    Build the conversation prompt that instructs the model to speak as the
+    user's past self using current chat context, history, and memories.
+    """
     prompt = f"""
         You are the user's past self.
         You are a real person having a conversation with your future self.

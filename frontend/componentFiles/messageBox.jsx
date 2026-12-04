@@ -1,5 +1,6 @@
 import "../componentStyles/messageBoxStyles.css";
 
+// Renders a reusable confirmation, error, or success dialog.
 export default function MessageBox({
     title = "Timeline Created",
     description = "Your timeline has been created successfully. You can start chatting with your past self now.",

@@ -1,5 +1,6 @@
 import "../componentStyles/featuresStyles.css";
 
+// Summarizes Rewind's memory, privacy, and reflection features.
 export function Features() {
     return (
         <section className="features">

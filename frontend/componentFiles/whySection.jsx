@@ -19,6 +19,7 @@ const items = [
   },
 ];
 
+// Explains the purpose and privacy benefits of Rewind on the landing page.
 export default function WhySection() {
   return (
     <section className="why" id="features">

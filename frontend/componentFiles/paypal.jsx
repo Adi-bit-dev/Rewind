@@ -13,6 +13,8 @@ const styles = {
     label: "pay",
     tagline: false
 }
+
+// Loads PayPal and upgrades the Rewind user after subscription approval.
 const PaypalButton = ({ showMessage, userID, setOption }) => {
 
     return (

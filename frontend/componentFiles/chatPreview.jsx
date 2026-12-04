@@ -1,6 +1,7 @@
 import { History, MoreVertical, ArrowRight } from "lucide-react";
 import "../componentStyles/chatPreview.css";
 
+// Displays a decorative conversation preview on the landing page.
 export default function ChatPreview() {
   return (
     <div className="chat" role="img" aria-label="Chat preview with past self">

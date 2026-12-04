@@ -1,3 +1,5 @@
+"""Apply AI-generated profile changes to MongoDB characteristics documents."""
+
 from bson import ObjectId
 import pymongo
 # initialise mongodb
@@ -6,12 +8,19 @@ database = mongoClient["Notely"]
 characterCollection = database["characteristics"]
 
 def isDataType(data, type = list):
+    """Return whether a value belongs to the requested Python data type."""
     if isinstance(data, type):
         return True
     else:
         return False
 # characteristics file is a json
 def extract_update_characteristic_file(data, userID):
+    """
+    Apply the model's list or direct-field updates to a user's characteristics.
+
+    Nested paths use dot notation, such as ``Personality.ambitious``. List
+    values are added with MongoDB $addToSet to avoid duplicate entries.
+    """
     # input is a string json document
     retreivedData = data # it is already converted when it is passed to this function
     if len(retreivedData["updates"]) == 0:

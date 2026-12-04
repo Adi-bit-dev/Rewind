@@ -10,6 +10,7 @@ const links = [
   { label: "About", href: "/common/aboutUs.html" },
 ];
 
+// Provides desktop and mobile navigation for public Rewind pages.
 export default function Navbar() {
   const [open, setOpen] = useState(false);
 

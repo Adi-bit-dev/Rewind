@@ -72,6 +72,7 @@ const benefits = [
     },
 ];
 
+// Presents premium plan details and manages the PayPal subscription checkout.
 export default function UpgradePage() {
     const [userID, setUserID] = useState(null);
     const [show, setShow] = useState(false);
